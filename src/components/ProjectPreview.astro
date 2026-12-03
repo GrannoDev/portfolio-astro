@@ -1,0 +1,15 @@
+---
+import {Image} from 'astro:assets';
+import type {ImageMetadata} from 'astro';
+
+interface Props {
+  logo: ImageMetadata;
+}
+
+const {logo} = Astro.props;
+---
+
+<!-- Decorative: the project title next to it names the project. The 4:3 box keeps every row's text in line. -->
+<div class="grid aspect-4/3 w-24 shrink-0 place-items-center sm:w-28">
+  <Image src={logo} alt="" width={240} class="h-auto max-h-[76%] w-auto max-w-[90%] object-contain" />
+</div>
