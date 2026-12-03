@@ -1,7 +1,8 @@
 ---
 import '../assets/app.css';
+import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import Entry from '../components/Entry.astro';
-import {siteConfig, profiles} from '../data/site';
+import {siteConfig, profiles, type Profile} from '../data/site';
 import {projects} from '../data/projects';
 
 interface Props {
@@ -9,9 +10,17 @@ interface Props {
   description?: string;
   pathname?: string;
   image?: string;
+  /** Overrides the footer contact links; only the dev data route passes it. */
+  contact?: {email: string; profiles: Profile[]};
 }
 
-const {title = siteConfig.title, description = siteConfig.description, pathname = '/', image = siteConfig.image} = Astro.props;
+const {
+  title = siteConfig.title,
+  description = siteConfig.description,
+  pathname = '/',
+  image = siteConfig.image,
+  contact = {email: siteConfig.email, profiles: Object.values(profiles)},
+} = Astro.props;
 
 const siteUrl = Astro.site?.href ?? siteConfig.url;
 const canonicalUrl = new URL(pathname, siteUrl).href;
@@ -120,10 +129,14 @@ const schema = {
     <meta name="keywords" content={siteConfig.keywords.join(', ')} />
     <meta name="author" content={siteConfig.name} />
     <meta name="theme-color" content={siteConfig.themeColor} />
+    <!-- Dark before the stylesheet arrives, so a slow load never flashes white. -->
+    <meta name="color-scheme" content="dark" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="generator" content={Astro.generator} />
 
+    <!-- The body font, so it usually arrives before first paint instead of swapping in. -->
+    <link rel="preload" href={schibstedLatin} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -160,7 +173,7 @@ const schema = {
       }
     </script>
   </head>
-  <body class="bg-ground text-ink font-sans text-lg/relaxed antialiased">
+  <body class="bg-ground font-sans text-lg/relaxed wrap-break-word text-ink antialiased">
     <header
       class="page-shell flex items-center justify-between gap-4 border-b border-rule py-7 font-mono text-[13px] text-muted max-sm:hidden">
       <a class="quiet" href="#top">magnusgranno.com <span class="text-faint">/</span> <span class="text-ink">CHANGELOG.md</span></a>
@@ -179,9 +192,9 @@ const schema = {
       <Entry as="section" id="contact" heading="Open an issue, or just say hi." size="lg" class="pt-24 pb-18">
         <span slot="meta">## contact</span>
         <ul class="flex flex-wrap gap-x-9 gap-y-3 font-medium" aria-label="Contact and profiles">
-          <li><a class="wrap-anywhere" href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
+          <li><a class="wrap-anywhere" href={`mailto:${contact.email}`}>{contact.email}</a></li>
           {
-            profileList.map(({label, href}) => (
+            contact.profiles.map(({label, href}) => (
               <li>
                 <a href={href} target="_blank" rel="me noopener noreferrer">
                   {label}

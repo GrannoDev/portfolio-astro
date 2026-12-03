@@ -57,3 +57,16 @@ export const profiles = {
   github: {label: "GitHub", href: "https://github.com/GrannoDev"},
   x: {label: "X", href: "https://x.com/magnus_granno"},
 } as const;
+
+/** What the hero shows about the owner. */
+export interface Identity {
+  name: string;
+  role: string;
+  location: string;
+  email: string;
+}
+
+export interface Profile {
+  label: string;
+  href: string;
+}

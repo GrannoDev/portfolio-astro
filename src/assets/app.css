@@ -2,6 +2,30 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import 'tailwindcss';
 
+/*
+ * Fallbacks sized to Schibsted Grotesk's metrics, so text keeps its line breaks and
+ * height when the web font swaps in. Generated with Capsize (@capsizecss/core
+ * createFontStack); regenerate them if the font changes, never guess them.
+ * Arial covers macOS, iOS and Windows; Roboto covers Android.
+ */
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback';
+  src: local('Arial'), local('ArialMT');
+  ascent-override: 93.4593%;
+  descent-override: 24.6733%;
+  line-gap-override: 0%;
+  size-adjust: 104.4907%;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk Fallback Roboto';
+  src: local('Roboto Regular'), local('Roboto-Regular');
+  ascent-override: 93.2546%;
+  descent-override: 24.6192%;
+  line-gap-override: 0%;
+  size-adjust: 104.7201%;
+}
+
 @theme {
   --color-ground: #0d0e10;
   --color-well: #131518;
@@ -14,7 +38,11 @@
   --color-chip: #2e3137;
   --color-accent: #34d399;
 
-  --font-sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font-sans:
+    'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Schibsted Grotesk Fallback', 'Schibsted Grotesk Fallback Roboto', system-ui,
+    sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 
@@ -22,6 +50,8 @@
   html {
     scroll-behavior: smooth;
     color-scheme: dark;
+    /* Links give their own press feedback (a:active), so the browser's gray tap box is not needed. */
+    -webkit-tap-highlight-color: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -36,18 +66,35 @@
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.22em;
+    /* No double-tap zoom on links, so a tap follows the link at once. */
+    touch-action: manipulation;
   }
 
-  a:hover {
+  /* The underline is always there but transparent, so it can fade in on hover. */
+  a.quiet {
+    text-decoration-color: transparent;
+  }
+
+  /* Press feedback for every input type: it shows while the finger is down, not after. */
+  a:active {
     color: var(--color-accent);
   }
 
-  a.quiet {
-    text-decoration-line: none;
-  }
+  /* Touch screens keep a faked :hover after a tap, so hover styles need a real pointer. */
+  @media (hover: hover) and (pointer: fine) {
+    a {
+      transition:
+        color 150ms ease,
+        text-decoration-color 150ms ease;
+    }
 
-  a.quiet:hover {
-    text-decoration-line: underline;
+    a:hover {
+      color: var(--color-accent);
+    }
+
+    a.quiet:hover {
+      text-decoration-color: var(--color-accent);
+    }
   }
 
   a:focus-visible {
@@ -104,8 +151,9 @@
   display: block;
 }
 
+/* A few blinks, then a steady caret: blinking for more than 5s next to text fails WCAG 2.2.2. */
 .typing .is-active.is-done .caret {
-  animation: caret-blink 1.06s steps(1) infinite;
+  animation: caret-blink 1.06s steps(1) 4;
 }
 
 @keyframes caret-blink {
@@ -118,8 +166,8 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 400ms var(--ease-out),
+    transform 400ms var(--ease-out);
 }
 
 .typing [data-reveal].is-in {

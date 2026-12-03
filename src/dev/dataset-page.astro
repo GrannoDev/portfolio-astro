@@ -1,0 +1,44 @@
+---
+/**
+ * Dev-only stress test: renders the page with each data set in src/data/fixtures.
+ * astro.config.mjs injects this route only for `astro dev`, so neither the page nor
+ * the fixture files reach the production build.
+ */
+import type {InferGetStaticPropsType} from 'astro';
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import Changelog from '../components/Changelog.astro';
+import SideProjects from '../components/SideProjects.astro';
+import Dependencies from '../components/Dependencies.astro';
+import {datasets} from '../data/fixtures/datasets';
+
+export function getStaticPaths() {
+  const options = datasets.map(({name, label}) => ({name, label}));
+  return datasets.map((current) => ({params: {dataset: current.name}, props: {current, options}}));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const {current, options}: Props = Astro.props;
+const {data} = current;
+---
+
+<Layout title={`${current.label} | dev`} pathname={`/dev/${current.name}`} contact={data.contact}>
+  <Hero identity={data.identity} links={data.links} />
+  <Changelog roles={data.roles} exploring={data.exploring} />
+  <SideProjects projects={data.sideProjects} />
+  <Dependencies tools={data.tools} />
+  <nav
+    aria-label="Data set"
+    style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;padding:3px;border-radius:999px;background:#d4d4d8;font:13px/1 system-ui,sans-serif">
+    {
+      options.map((option) => (
+        <a
+          href={`/dev/${option.name}`}
+          aria-current={option.name === current.name ? 'page' : undefined}
+          style={`padding:6px 12px;border-radius:999px;text-decoration:none;color:#18181b;${option.name === current.name ? 'background:#fff' : ''}`}>
+          {option.label}
+        </a>
+      ))
+    }
+  </nav>
+</Layout>

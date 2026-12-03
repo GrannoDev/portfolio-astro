@@ -1,10 +1,17 @@
 ---
 import TypedHeading from './TypedHeading.astro';
-import {siteConfig, profiles} from '../data/site';
+import {siteConfig, profiles, type Identity, type Profile} from '../data/site';
+
+interface Props {
+  identity?: Identity;
+  links?: Profile[];
+}
+
+const {identity = siteConfig, links = [profiles.linkedin, profiles.github]} = Astro.props;
 ---
 
 <section id="top" aria-label="Introduction" class="page-section pt-16 pb-20 lg:pt-38 lg:pb-32">
-  <p class="mb-6 font-mono text-[13px] text-faint max-sm:hidden"># {siteConfig.name} · {siteConfig.role} · {siteConfig.location}</p>
+  <p class="mb-6 font-mono text-[13px] text-faint max-sm:hidden"># {identity.name} · {identity.role} · {identity.location}</p>
   <TypedHeading
     as="h1"
     text="Fullstack developer with a frontend focus."
@@ -15,9 +22,9 @@ import {siteConfig, profiles} from '../data/site';
       I lead frontend on <a href="https://climbalong.com/">ClimbAlong</a> at Northtech, building fast, well-made web products from Denmark.
     </p>
     <div class="flex flex-wrap gap-x-9 gap-y-3 font-medium">
-      <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+      <a class="wrap-anywhere" href={`mailto:${identity.email}`}>{identity.email}</a>
       {
-        [profiles.linkedin, profiles.github].map(({label, href}) => (
+        links.map(({label, href}) => (
           <a href={href} target="_blank" rel="me noopener noreferrer">
             {label}
           </a>
