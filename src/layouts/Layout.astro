@@ -246,6 +246,12 @@ const schema = {
         nav.classList.toggle('open', open);
       }
 
+      // Do not play the menu exit over the illustration when the layout changes.
+      matchMedia('(width < 48rem)').addEventListener('change', () => {
+        toggleMenu(false);
+        nav.getAnimations().forEach((animation) => animation.finish());
+      });
+
       menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
       document.addEventListener('focusin', (event) => {
         if (!event.composedPath().includes(nav) && event.target !== menu) toggleMenu(false);
