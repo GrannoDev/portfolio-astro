@@ -66,9 +66,11 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     <g class="bezel">
       <circle r="225" stroke="#ffc169" stroke-width="2" pathLength="360" stroke-dasharray="24 3 4 5 54 30" transform="rotate(-20)" />
       <circle r="220" stroke="#fbab55" stroke-width=".7" pathLength="360" stroke-dasharray="60 10 5 3 4 8" />
-      <g class="tracker">
-        <path d="M-21-224Q0-226 21-224" stroke="#fff4b1" stroke-width="3" />
-        <path d="M-6-232H6L0-226Z" stroke="none" fill="#ffce74" />
+      <g class="lock">
+        <g class="tracker">
+          <path d="M-21-224Q0-226 21-224" stroke="#fff4b1" stroke-width="3" />
+          <path d="M-6-232H6L0-226Z" stroke="none" fill="#ffce74" />
+        </g>
       </g>
     </g>
     {angles(12).map((angle) => (
@@ -115,7 +117,9 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     </g>
 
     <!-- Light, rim and inset of the triangular centre. -->
-    <use class="glow" href="#triangle" stroke="#ff1600" stroke-width="28" filter="url(#bloom)" />
+    <g class="ignition">
+      <use class="glow" href="#triangle" stroke="#ff1600" stroke-width="28" filter="url(#bloom)" />
+    </g>
     <use href="#triangle" stroke="#ff2400" stroke-width="17" filter="url(#light)" />
     <use href="#triangle" stroke="url(#alloy)" stroke-width="10" fill="#480600" />
     <use href="#triangle" stroke="#fff4c0" stroke-width="3" />
@@ -229,15 +233,15 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
       transition: transform 500ms var(--ease-out);
     }
 
-    .tracker {
-      animation: lock var(--startup) var(--ease-out), orbit 120s var(--startup) linear infinite;
-    }
-
+    /* Keep startup and continuous motion on separate elements so the
+       browser can composite each loop independently. */
+    .lock { animation: lock var(--startup) var(--ease-out); }
+    .tracker { animation: orbit 120s var(--startup) linear infinite; }
     .outer-band { animation: orbit 60s linear infinite; }
     .inner-band { animation: orbit 45s linear infinite reverse; }
 
-    .aura { animation: ignite var(--startup) ease; }
-    .glow { animation: ignite var(--startup) ease, breathe var(--cycle) var(--startup) ease infinite; }
+    .aura, .ignition { animation: ignite var(--startup) ease; }
+    .glow { animation: breathe var(--cycle) var(--startup) ease infinite; }
 
     /* A signal reaches the ring just as the centre brightens. */
     .signal { animation: transmit var(--cycle) var(--startup) linear infinite; }

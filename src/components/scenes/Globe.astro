@@ -1,8 +1,14 @@
 ---
-import globe from '../../assets/projects/pcl-globe.webp';
+import {getImage} from 'astro:assets';
+import earth from '../../assets/projects/pcl-globe.webp';
 
 interface Props { logo: string }
 const {logo} = Astro.props;
+
+// At maximum lift the scene shows 177 of the globe's 380 units of height.
+const globe = await getImage({
+  src: earth, width: 950, height: 450, fit: 'cover', position: 'top', format: 'webp', quality: 85,
+});
 ---
 <svg viewBox="0 0 400 212">
   <defs>
@@ -38,7 +44,7 @@ const {logo} = Astro.props;
   <g class="earth">
     <circle cx="200" cy="248" r="250" fill="url(#atmosphere)" />
     <!-- The league's qualifier globe, served locally with its original night lights. -->
-    <image href={globe.src} x="10" y="58" width="380" height="380" />
+    <image href={globe.src} x="10" y="58" width="380" height="180" />
     <circle cx="200" cy="248" r="185" fill="none" stroke="#598cff" stroke-opacity=".62" />
     <use class="connections" href="#crossings" stroke="url(#atlantic)" />
     <use class="pulse" href="#crossings" stroke="#fff" stroke-width="2" />

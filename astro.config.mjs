@@ -2,8 +2,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 
-import netlify from "@astrojs/netlify";
-
 /**
  * Adds /dev/[dataset] (src/dev/dataset-page.astro) only for `astro dev`, so the
  * stress-test page and its fixtures never reach a production build.
@@ -26,6 +24,4 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-
-  adapter: netlify(),
 });

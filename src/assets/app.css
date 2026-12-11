@@ -1,6 +1,11 @@
 @import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource/jetbrains-mono/latin-400.css';
 @import 'tailwindcss';
+
+/* Override the individual animation shorthands without restarting them. */
+body :is(.core, .mechanism)[data-offscreen] * {
+  animation-play-state: paused;
+}
 
 /*
  * Fallbacks sized to Schibsted Grotesk's metrics, so text keeps its line breaks and
@@ -39,7 +44,7 @@
   --font-sans:
     'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Schibsted Grotesk Fallback', 'Schibsted Grotesk Fallback Roboto', system-ui,
     sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 @layer base {

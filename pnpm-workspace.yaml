@@ -1,0 +1,8 @@
+# Remove when SVGO and css-select accept the patched selector parser.
+overrides:
+  css-what@7: ^8.1.0
+
+# Both versions shipped together on 2026-12-11. Keep the default age check for future releases.
+minimumReleaseAgeExclude:
+  - "@astrojs/vite-plugin-astro@0.1.6"
+  - astro@7.5.1

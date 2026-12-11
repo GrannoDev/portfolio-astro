@@ -176,5 +176,15 @@ const schema = {
       </main>
       <Footer {...contact} />
     </div>
+    <script>
+      // Pause together so meshing gears keep their relative positions.
+      const artwork = new IntersectionObserver((entries) => {
+        for (const {target, isIntersecting} of entries) {
+          target.toggleAttribute('data-offscreen', !isIntersecting);
+        }
+      }, {rootMargin: '96px 0px'});
+
+      document.querySelectorAll('.core, .mechanism').forEach(element => artwork.observe(element));
+    </script>
   </body>
 </html>
