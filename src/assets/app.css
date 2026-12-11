@@ -148,22 +148,6 @@
     box-shadow: inset 0 2px 4px #48050066, 0 1px 1px #ff967b;
   }
 
-  .action.contact {
-    padding: .32rem .34rem .32rem 1.15rem;
-    gap: .85rem;
-    font-size: .94rem;
-    border-color: #5b4530;
-    background: linear-gradient(165deg, #302820, #14110f 80%);
-    box-shadow: inset 0 1px #ffe4ab22, 0 3px 6px #0005;
-  }
-
-  .contact > span {
-    width: 2rem;
-    color: var(--color-gold);
-    background: #100e0d;
-    box-shadow: inset 0 1px 2px black, 0 1px #f9d59b44;
-  }
-
   .action:is(:hover, :focus-visible) {
     color: white;
     border-color: #ff9166;
@@ -195,7 +179,6 @@
       }
 
       .action:hover svg { transform: translateY(3px); }
-      .contact:hover svg { transform: translate(2px, -2px); }
       footer a[href="#top"]:hover svg { transform: translateY(-3px); }
     }
 

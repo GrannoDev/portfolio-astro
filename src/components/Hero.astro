@@ -1,6 +1,7 @@
 ---
 import Arrow from './Arrow.astro';
 import Core from './Core.astro';
+import Envelope from './Envelope.astro';
 import ProfileIcon from './ProfileIcon.astro';
 import {siteConfig, profiles, type Identity, type Profile} from '../data/site';
 
@@ -22,17 +23,18 @@ const {identity = siteConfig, links = [profiles.github, profiles.linkedin]} = As
       </p>
       <div class="actions">
         <a class="action" href="#projects">View projects <span><Arrow direction="down" /></span></a>
-        {links.length > 0 && (
-          <ul class="flex flex-wrap items-center gap-2.5 text-body">
-            {links.map(({label, href}) => (
-              <li>
-                <a class="social" aria-label={label} href={href} target="_blank" rel="me noopener noreferrer">
-                  <ProfileIcon label={label}>{label}</ProfileIcon>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ul class="flex flex-wrap items-center gap-2.5 text-body">
+          <li>
+            <a class="social contact" href="#contact" aria-label="Contact" title="Contact"><Envelope /></a>
+          </li>
+          {links.map(({label, href}) => (
+            <li>
+              <a class="social" aria-label={label} href={href} target="_blank" rel="me noopener noreferrer">
+                <ProfileIcon label={label}>{label}</ProfileIcon>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
     <Core />
@@ -94,7 +96,7 @@ const {identity = siteConfig, links = [profiles.github, profiles.linkedin]} = As
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: clamp(.75rem, 5cqi, 1.75rem);
+    gap: 1rem;
   }
 
   .social {
@@ -107,6 +109,13 @@ const {identity = siteConfig, links = [profiles.github, profiles.linkedin]} = As
     border: 1px solid #39383a;
     border-radius: 50%;
     box-shadow: inset 0 1px #ffffff10, 0 3px 6px #0005;
+  }
+
+  .contact {
+    font-size: 1.15rem;
+    color: var(--color-gold);
+    border-color: #5b4530;
+    background: linear-gradient(165deg, #302820, #14110f 80%);
   }
 
   .social:hover {
@@ -130,9 +139,11 @@ const {identity = siteConfig, links = [profiles.github, profiles.linkedin]} = As
     }
   }
 
-  @container (width < 20rem) {
-    .action { padding-left: .9rem; gap: .65rem; }
-    .social { min-width: 2.5rem; min-height: 2.5rem; }
+  @container (width < 23rem) {
+    .actions { column-gap: .625rem; }
+    .actions ul { gap: .5rem; }
+    .action { padding-left: .875rem; gap: .5rem; }
+    .social { min-width: 2.75rem; min-height: 2.75rem; }
   }
 
   @media (width < 48rem) {

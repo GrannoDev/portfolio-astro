@@ -1,7 +1,6 @@
 ---
 import '../assets/app.css';
 import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
-import Arrow from '../components/Arrow.astro';
 import Footer from '../components/Footer.astro';
 import type {ComponentProps} from 'astro/types';
 import {siteConfig, profiles} from '../data/site';
@@ -140,9 +139,10 @@ const schema = {
     <!-- The body font, so it usually arrives before first paint instead of swapping in. -->
     <link rel="preload" href={schibstedLatin} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="text/markdown" href="/index.md" title={`${siteConfig.name} (Markdown)`} />
     {profileList.map((profile) => <link rel="me" href={profile.href} />)}
 
@@ -170,197 +170,10 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body id="top">
-    <header>
-      <div class="page-shell flex items-center justify-between gap-5">
-        <a href="#top" aria-label={siteConfig.name + ' home'} class="mr-auto">
-          <img src="/favicon.svg" width="70" height="34" alt="" />
-        </a>
-        <button type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu" class="order-last md:hidden">
-          <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M1 7h24" />
-            <path d="M1 17h24" />
-          </svg>
-        </button>
-        <nav id="navigation" aria-label="Main">
-          <a href="#top">Home</a>
-          <a href="#projects">Projects</a>
-          <a href="#releases">Experience</a>
-          <a href="#about">About</a>
-        </nav>
-        <a href="#contact" class="action contact">Contact <span><Arrow /></span></a>
-      </div>
-    </header>
-
     <main>
       <slot />
     </main>
 
     <Footer {...contact} />
-    <script>
-      const menu = document.querySelector<HTMLButtonElement>('header button')!;
-      const nav = document.querySelector<HTMLElement>('header nav')!;
-
-      // Move one underline between links. Keep its position across the gaps.
-      const home = nav.querySelector('a')!;
-      const mouse = matchMedia('(hover: hover) and (pointer: fine)');
-      function moveUnderline(link: HTMLAnchorElement) {
-        if (menu.offsetWidth || !home.offsetWidth) return;
-        const x = link.offsetLeft - home.offsetLeft;
-        home.style.setProperty('--underline', `translateX(${x}px) scaleX(${link.offsetWidth / home.offsetWidth})`);
-      }
-
-      function resetUnderline() {
-        moveUnderline(nav.querySelector('a:focus-visible') ?? home);
-      }
-
-      for (const link of nav.querySelectorAll('a')) {
-        link.addEventListener('pointerenter', () => { if (mouse.matches) moveUnderline(link); });
-        link.addEventListener('focus', () => moveUnderline(link));
-      }
-      nav.addEventListener('pointerleave', resetUnderline);
-      nav.addEventListener('focusout', resetUnderline);
-      new ResizeObserver(resetUnderline).observe(nav);
-
-      function toggleMenu(open: boolean) {
-        menu.setAttribute('aria-expanded', String(open));
-        nav.classList.toggle('open', open);
-      }
-
-      // Do not play the menu exit over the illustration when the layout changes.
-      matchMedia('(width < 48rem)').addEventListener('change', () => {
-        toggleMenu(false);
-        nav.getAnimations().forEach((animation) => animation.finish());
-      });
-
-      menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
-      document.addEventListener('focusin', (event) => {
-        if (!event.composedPath().includes(nav) && event.target !== menu) toggleMenu(false);
-      });
-      document.addEventListener('click', (event) => {
-        if (!event.composedPath().includes(menu)) toggleMenu(false);
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && nav.classList.contains('open')) {
-          toggleMenu(false);
-          menu.focus();
-        }
-      });
-    </script>
   </body>
 </html>
-
-<style>
-  header {
-    position: relative;
-    z-index: 1;
-    border-bottom: 1px solid var(--color-rule);
-    background-color: var(--color-ground);
-  }
-
-  header > div {
-    min-height: 5.5rem;
-  }
-
-  nav {
-    display: flex;
-    gap: clamp(1.6rem, 3.2vw, 3rem);
-    margin-right: 1.6rem;
-    font-weight: 500;
-    font-size: .96rem;
-    color: var(--color-body);
-  }
-
-  nav a {
-    position: relative;
-    padding-block: .6rem;
-  }
-
-  nav a:first-child, nav a:focus-visible {
-    color: white;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    nav a:hover { color: white; }
-  }
-
-  nav a:first-child::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 2px;
-    background: var(--color-red);
-    transform-origin: left center;
-    transform: var(--underline, none);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    nav a:first-child::after, button path {
-      transition: transform 200ms var(--ease-out);
-    }
-
-    @media (width < 48rem) {
-      nav {
-        transform-origin: 95% top;
-        transition: opacity 160ms, transform 200ms var(--ease-out), display 200ms allow-discrete;
-        opacity: 0;
-        transform: translateY(-6px) scale(.98);
-      }
-
-      nav.open {
-        opacity: 1;
-        transform: none;
-        @starting-style {
-          opacity: 0;
-          transform: translateY(-6px) scale(.98);
-        }
-      }
-    }
-  }
-
-  @media (width < 48rem) {
-    header > div {
-      min-height: 4.6rem;
-    }
-
-    img {
-      width: 58px;
-    }
-
-    nav {
-      display: none;
-      position: absolute;
-      inset: 100% 0 auto;
-      margin: 0;
-      padding: 1.2rem 5.5%;
-      background: var(--color-ground);
-      border-block: 1px solid var(--color-rule);
-    }
-
-    nav.open, nav a {
-      display: block;
-    }
-
-    nav a:first-child::after {
-      display: none;
-    }
-
-    button[aria-expanded="true"] {
-      color: var(--color-red);
-    }
-
-    button path { transform-origin: center; transform-box: fill-box; }
-    button[aria-expanded="true"] path:first-child { transform: translateY(5px) rotate(45deg); }
-    button[aria-expanded="true"] path:last-child { transform: translateY(-5px) rotate(-45deg); }
-
-    button {
-      padding: 9px;
-      margin-inline: -9px;
-    }
-
-    @media (scripting: none) {
-      button { display: none; }
-      header > div { flex-wrap: wrap; padding-block: 1rem; }
-      nav { display: flex; flex-wrap: wrap; position: static; order: 1; padding: 0; border: 0; gap: .75rem; transform: none; opacity: 1; }
-    }
-  }
-</style>
