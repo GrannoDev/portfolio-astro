@@ -1,0 +1,135 @@
+---
+import {Image} from 'astro:assets';
+import Arrow from './Arrow.astro';
+import {projects as defaultProjects, type Project} from '../data/projects';
+
+interface Props {
+  projects?: Project[];
+}
+
+const {projects = defaultProjects} = Astro.props;
+const kinds = new Set(projects.map((project) => project.kind));
+const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'all' | Project['kind'], string>;
+---
+
+{projects.length > 0 && (
+  <section id="projects" aria-labelledby="projects-title" class="section page-shell">
+    <div id="side" class="mb-8 flex flex-wrap items-center justify-between gap-5">
+      <h2 class="section-title" id="projects-title">Selected projects</h2>
+      {kinds.size > 1 && <div role="group" aria-label="Filter projects" class="flex gap-7" hidden>
+        {Object.entries(filters).map(([kind, label]) => (
+          <button type="button" data-filter={kind} aria-pressed={kind === 'all'}>{label}</button>
+        ))}
+      </div>}
+    </div>
+    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => (
+        <li data-kind={project.kind}>
+          <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
+            <div class="preview">
+              <svg class="contours" viewBox="0 0 400 180" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".75" aria-hidden="true">
+                {Array.from({length: 24}, (_, i) => (
+                  <path d={`M-8 ${30+i*8} C104 ${-66+i*16} 198 ${285-i*6} 410 ${70-i*8}`} />
+                ))}
+              </svg>
+              <Image src={project.logo} alt="" width={420} class="relative h-auto max-h-20 w-auto max-w-[59%] object-contain" />
+              <span class="absolute top-5 right-5"><Arrow /></span>
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-semibold tracking-tight">{project.title}</h3>
+              {project.description && <p class="mt-2 text-base/relaxed text-body">{project.description}</p>}
+              <p class="mt-5 font-mono text-xs/relaxed text-muted">{project.stack.join(' · ')}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<script>
+  const group = document.querySelector<HTMLElement>('#projects [role="group"]');
+  if (group) {
+    const buttons = group.querySelectorAll('button');
+    const cards = document.querySelectorAll<HTMLElement>('#projects [data-kind]');
+    group.hidden = false;
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        cards.forEach((card) => {
+          card.hidden = filter !== 'all' && filter !== card.dataset.kind;
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  button {
+    border-bottom: 2px solid transparent;
+    padding-block: .6rem;
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+
+  button:hover, button[aria-pressed='true'] {
+    color: white;
+  }
+
+  button[aria-pressed='true'] {
+    border-color: var(--color-red);
+  }
+
+  li {
+    min-width: 0;
+    --tint: #ff3933;
+  }
+
+  li:nth-child(3n+2) {
+    --tint: #ffa43a;
+  }
+
+  li:nth-child(3n+3) {
+    --tint: #9c9bba;
+  }
+
+  a {
+    display: block;
+    height: 100%;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: #101012;
+    overflow: hidden;
+  }
+
+  a:hover {
+    border-color: var(--color-gold);
+  }
+
+  .preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 11rem;
+    background:
+      radial-gradient(ellipse at 10% 110%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 70%),
+      radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--tint) 12%, transparent), transparent 75%),
+      #151315;
+    color: var(--color-ink);
+  }
+
+  .contours {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    color: var(--tint);
+    opacity: .35;
+    mask-image: radial-gradient(ellipse, transparent 10%, black);
+  }
+
+  li:nth-child(even) .contours {
+    transform: scaleX(-1);
+  }
+</style>

@@ -31,7 +31,7 @@ export function profileMarkdown({includeLinks = false} = {}) {
     ),
     '## Work',
     workSummary,
-    list(roles.map((role) => `${role.date}: ${role.title}. ${role.changes.map((change) => change.text).join(' ')}`)),
+    list(roles.map((role) => `${role.date}: ${role.title}. ${role.description}`)),
     '## Tools',
     list([
       `Most days: ${tools.daily.join(', ')}`,

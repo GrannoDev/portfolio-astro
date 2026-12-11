@@ -1,0 +1,177 @@
+---
+const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i) / count);
+---
+<div class="core" aria-hidden="true">
+  <svg viewBox="-300 -300 600 600" fill="none" stroke="#ff3933" overflow="visible">
+    <defs>
+      <radialGradient id="aura">
+        <stop stop-color="#ff2e00" stop-opacity=".3" />
+        <stop offset=".58" stop-color="#c40d02" stop-opacity=".12" />
+        <stop offset="1" stop-color="#ec1800" stop-opacity="0" />
+      </radialGradient>
+      <linearGradient id="alloy" x2=".28" y2="1">
+        <stop stop-color="#ffda7d" />
+        <stop offset=".28" stop-color="#ffac46" />
+        <stop offset=".54" stop-color="#fff5c3" />
+        <stop offset=".79" stop-color="#ffad3f" />
+        <stop offset="1" stop-color="#ff6931" />
+      </linearGradient>
+      <linearGradient id="plasma" x2="0" y2="1">
+        <stop stop-color="#ff5327" />
+        <stop offset=".45" stop-color="#ff1f0a" />
+        <stop offset="1" stop-color="#ffce71" />
+      </linearGradient>
+      <filter id="bloom" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="11" />
+      </filter>
+      <filter id="light" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="3" />
+      </filter>
+      <path id="triangle" d="M-91-55H91L96-47L5 110H-5L-96-47Z" stroke-linejoin="round" />
+      <g id="race">
+        <circle r="193" stroke-width="5" pathLength="360" stroke-dasharray="36 6 13 3 2 4 22 9 2 25" />
+        <circle r="151" stroke-width="8" pathLength="360" stroke-dasharray="72 4 17 2 3 2 3 17" transform="rotate(10)" />
+      </g>
+    </defs>
+
+    <circle r="248" fill="#100909" fill-opacity=".92" stroke="none" />
+    <circle r="344" fill="url(#aura)" stroke="none" />
+    <!-- Circuit traces run past the outer scale, fading into the page grid. -->
+    <g class="traces" stroke-width=".8">
+      <path d="M170-166l64-64h93l30-30h120M194-133l68-68h111l30-30h102M223-50l45-45h184M235 43h93l48-48h93M218 88l91 91h186M198 134l68 68h138M155 181l70 70h113" />
+      <path d="M-167-169l-54-54h-67l-24-24h-85M-215-102l-38-38h-97M-226 75l-48 48h-153M-171 167l-59 59h-160M-152 189l-76 76h-73" />
+    </g>
+    <g stroke-width=".85">
+      <path opacity=".5" d="M-332 0h114M218 0h145M0-276v58M0 218v58" />
+      <path opacity=".6" d="M151-152l75-75h72M-156 156l-69 69h-68" />
+      <path stroke="#f3bb6c" d="M-268-199h12m-6-6v12M242 198h12m-6-6v12M-287 69h10m-5-5v10M285-72h10m-5-5v10" />
+      <g fill="#ff4231">
+        <circle cx="298" cy="-227" r="2" />
+        <circle cx="-293" cy="225" r="2" />
+        <circle cx="310" cy="43" r="2" />
+        <circle cx="-253" cy="-140" r="2" />
+      </g>
+      <path d="M247-232l6-9m0 9 6-9m0 9 6-9m0 9 6-9m0 9 6-9m0 9 6-9m0 9 6-9" stroke-width="3" />
+      <path d="M-290 235h46m-46 5h25m-22 5h10" stroke="#e9b05e" />
+    </g>
+
+    <!-- Fine calibration marks and outer, broken gold scale. -->
+    <circle r="251" stroke-width=".7" opacity=".52" pathLength="360" stroke-dasharray="14 3 41 12 6 14" transform="rotate(9)" />
+    <circle r="241" stroke-width="8" pathLength="1440" stroke-dasharray=".9 3.1" opacity=".68" />
+    <circle r="235" opacity=".38" />
+    <circle r="225" stroke="#ffc169" stroke-width="2" pathLength="360" stroke-dasharray="24 3 4 5 54 30" transform="rotate(-20)" />
+    <circle r="220" stroke="#fbab55" stroke-width=".7" pathLength="360" stroke-dasharray="60 10 5 3 4 8" />
+    {angles(12).map((angle) => (
+      <g transform={`rotate(${angle})`}>
+        <path d="M0-246v12" stroke="#ffc671" stroke-width="1.5" />
+        <path d="M-4-254H4L0-249Z" fill="#ff3926" stroke="none" />
+      </g>
+    ))}
+    <g class="dial">
+      <circle r="210" stroke-width="10" opacity=".18" pathLength="360" stroke-dasharray="32 2 7 11 23 15" />
+      <circle r="210" stroke-width="10" pathLength="360" stroke-dasharray=".65 .85" opacity=".75" />
+      <circle r="200" stroke-width="1" pathLength="360" stroke-dasharray="56 11 1 4" />
+      <use href="#race" stroke="#ff1910" filter="url(#light)" />
+      <use href="#race" stroke="url(#plasma)" />
+      <circle r="185" opacity=".7" pathLength="360" stroke-dasharray="30 14 29 6 5 6" />
+    </g>
+
+    {angles(3).map((angle) => (
+      <g transform={`rotate(${angle})`}>
+        <path d="M-108-142A179 179 0 0 1 108-142L99-130A164 164 0 0 0-99-130Z" fill="#a72612" fill-opacity=".26" />
+        <path d="M-98-141A172 172 0 0 1 98-141" stroke="#fa7031" stroke-width="8" stroke-dasharray="1 3" />
+        <path d="M-48-175A181 181 0 0 1 48-175" stroke="#ffd889" stroke-width="3" />
+        <path d="M-7-173H7L0-165Z" stroke="none" fill="#ffe2a6" />
+        <path d="M-20 177L-12 167H12L20 177Z" stroke="#ffc370" />
+        <path d="M-12 174L-9 170H9L12 174Z" stroke="none" fill="#ff4422" />
+        <path d="M-46 172A179 179 0 0 1-87 155M46 172A179 179 0 0 0 87 155" stroke-width="4" />
+      </g>
+    ))}
+    <circle r="141" opacity=".82" />
+    <circle r="134" stroke="#ffb553" stroke-width="5" pathLength="720" stroke-dasharray=".9 3.1" />
+    <circle r="123" stroke="#faba5f" pathLength="360" stroke-dasharray="88 32" transform="rotate(-14)" />
+    <circle r="117" opacity=".45" />
+    <circle r="102" opacity=".44" stroke-dasharray="1 5" />
+    <g stroke="#ff643c">
+      {angles(3).map((angle) => (
+        <path transform={`rotate(${angle})`} d="M-57-92L-39-78H39L57-92M-36-85H36M-22-91H22" />
+      ))}
+    </g>
+
+    <!-- Light, rim and inset of the triangular centre. -->
+    <use href="#triangle" stroke="#ff1600" stroke-width="28" filter="url(#bloom)" />
+    <use href="#triangle" stroke="#ff2400" stroke-width="17" filter="url(#light)" />
+    <use href="#triangle" stroke="url(#alloy)" stroke-width="10" fill="#480600" />
+    <use href="#triangle" stroke="#fff4c0" stroke-width="3" />
+    <use href="#triangle" transform="scale(.82)" stroke="#ff6c30" stroke-width="3" fill="#250201" />
+    <use href="#triangle" transform="scale(.69)" stroke="#ff2604" stroke-width="8" filter="url(#light)" />
+    <use href="#triangle" transform="scale(.69)" stroke="#ff5626" stroke-width="3" fill="url(#aura)" />
+    <use href="#triangle" transform="scale(.54)" stroke="#ff7c42" stroke-width="1.5" />
+    <use href="#triangle" transform="scale(.36)" stroke="none" fill="#ff471c" filter="url(#bloom)" />
+    <use href="#triangle" transform="scale(.33)" stroke="#ffd881" stroke-width="5" fill="#ff7138" />
+    <use href="#triangle" transform="scale(.28)" stroke="none" fill="#fff6c1" />
+    {angles(3).map((angle) => (
+      <g transform={`rotate(${angle})`} stroke="none">
+        <ellipse cy="-55" rx="26" ry="3" fill="#fff7a1" filter="url(#light)" />
+        <ellipse cy="-55" rx="17" ry="1.6" fill="white" />
+      </g>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .core {
+    position: relative;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  .core::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -20% -50%;
+    background:
+      linear-gradient(#ff614916 1px, transparent 1px) center / 46px 46px,
+      linear-gradient(90deg, #ff614916 1px, transparent 1px) center / 46px 46px;
+    mask-image: radial-gradient(ellipse, black, transparent 69%);
+  }
+
+  .core::after {
+    content: '';
+    position: absolute;
+    inset: -42% -75%;
+    z-index: -2;
+    transform: rotate(-41deg);
+    background: linear-gradient(0deg,
+      transparent 13%, #9b120a36 19%, #ff321a 19.1%, transparent 19.2%,
+      #67060080 20%, #ea1a0c 20.1%, #81120c 20.3%, transparent 28%,
+      #fd241419 34%, transparent 34.1%, transparent 64%,
+      #980a0644 71%, #ff321acf 71.2%, #56060233 71.3%,
+      #ab0a04 75%, #ed2516 75.1%, transparent 75.2%,
+      #e326111f 76%, transparent 76.1%, transparent 79%,
+      #ff281566 79.1%, transparent 79.2%);
+    mask-image: radial-gradient(ellipse 40% 67% at 54% 50%, black 27%, transparent 65%);
+  }
+
+  @media (width < 48rem) {
+    .core::after {
+      mask-image: radial-gradient(ellipse 50% 62% at 44% 50%, black 24%, transparent 64%);
+    }
+  }
+
+  .traces {
+    opacity: .27;
+    mask-image: radial-gradient(circle, black 44%, transparent 76%);
+    mask-clip: no-clip;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dial {
+      animation: calibrate 2s cubic-bezier(.16, 1, .3, 1);
+    }
+    @keyframes calibrate {
+      from { transform: rotate(-60deg); }
+    }
+  }
+</style>

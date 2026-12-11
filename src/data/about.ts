@@ -7,11 +7,6 @@ export function getAge(today = new Date()) {
   return hadBirthdayThisYear ? age : age - 1;
 }
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
-/** ISO date of the "initial release", e.g. 1997-07-04. */
-export const birthDate = `${BIRTH_DATE.year}-${pad(BIRTH_DATE.monthIndex + 1)}-${pad(BIRTH_DATE.day)}`;
-
 export interface Tools {
   daily: string[];
   sideProjects: string[];

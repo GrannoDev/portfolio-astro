@@ -1,0 +1,26 @@
+---
+import {roles as defaultRoles, type Role} from '../data/work';
+
+interface Props {
+  roles?: Role[];
+}
+
+const {roles = defaultRoles} = Astro.props;
+---
+
+{roles.length > 0 && (
+  <section class="page-shell section grid items-start gap-10 lg:grid-cols-[1fr_2fr]" id="releases" aria-labelledby="experience-title">
+    <h2 class="section-title" id="experience-title">Experience</h2>
+    <ol>
+      {roles.map((role) => (
+        <li class="grid items-baseline gap-2 border-b border-rule py-7 first:pt-0 last:border-0 last:pb-0 sm:grid-cols-[6rem_1fr]">
+          <span class="font-mono text-sm text-gold">{role.date}</span>
+          <div>
+            <h3 class="mb-2 text-xl font-semibold tracking-tight md:text-2xl">{role.title}</h3>
+            <p class="text-base/relaxed text-body md:text-lg/relaxed">{role.description}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

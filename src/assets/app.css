@@ -27,18 +27,13 @@
 }
 
 @theme {
-  --color-ground: #0d0e10;
-  --color-well: #131518;
-  --color-ink: #e8e8e3;
-  --color-body: #c9cac4;
-  --color-muted: #9a9ca3;
-  --color-faint: #858891;
-  --color-rule: #24272c;
-  --color-rule-soft: #1c1e22;
-  --color-chip: #2e3137;
-  --color-accent: #34d399;
-
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --color-ground: #09090b;
+  --color-ink: #faf8f3;
+  --color-body: #bab8bb;
+  --color-muted: #a29ea1;
+  --color-rule: #2b292a;
+  --color-red: #ff3933;
+  --color-gold: #f3c477;
 
   --font-sans:
     'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Schibsted Grotesk Fallback', 'Schibsted Grotesk Fallback Roboto', system-ui,
@@ -60,117 +55,89 @@
     }
   }
 
-  a {
-    color: inherit;
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.22em;
-    /* No double-tap zoom on links, so a tap follows the link at once. */
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a, button {
+    cursor: pointer;
     touch-action: manipulation;
+    transition: color 160ms, background-color 160ms, border-color 160ms;
   }
 
-  /* The underline is always there but transparent, so it can fade in on hover. */
-  a.quiet {
-    text-decoration-color: transparent;
+  a:hover, a:active {
+    color: var(--color-gold);
   }
 
-  /* Press feedback for every input type: it shows while the finger is down, not after. */
-  a:active {
-    color: var(--color-accent);
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 5px;
   }
 
-  /* Touch screens keep a faked :hover after a tap, so hover styles need a real pointer. */
-  @media (hover: hover) and (pointer: fine) {
-    a {
-      transition:
-        color 150ms ease,
-        text-decoration-color 150ms ease;
-    }
-
-    a:hover {
-      color: var(--color-accent);
-    }
-
-    a.quiet:hover {
-      text-decoration-color: var(--color-accent);
-    }
-  }
-
-  a:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
-    border-radius: 2px;
+  ::selection {
+    background: #972020;
+    color: white;
   }
 }
 
 @layer components {
   .page-shell {
-    @apply mx-auto w-full max-w-300 px-6 lg:px-30 xl:px-0;
+    width: min(1200px, 86%);
+    margin-inline: auto;
   }
 
-  .page-section {
-    @apply scroll-mt-6;
+  .section {
+    padding-block: clamp(3rem, 4.5vw, 4.25rem);
+    border-top: 1px solid var(--color-rule);
   }
 
-  /* Gaps stay at call sites: a base gap utility would override a md:gap here. */
-  .section-grid {
-    @apply grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)];
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-weight: 650;
+    font-size: clamp(1.75rem, 2.7vw, 2.5rem);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
   }
 
-  .chip {
-    @apply rounded-sm border border-chip px-2 py-0.5 font-mono text-xs text-muted;
+  .section-title::before {
+    content: '';
+    width: .42em;
+    height: .64em;
+    margin-inline: .1em;
+    border-inline: .13em solid var(--color-red);
+    transform: skewX(-20deg);
   }
-}
 
-/*
- * Typing headings and fading section bodies. The `typing` class is set by an inline
- * script in the layout only when motion is allowed, so without JS everything shows.
- */
-/*
- * The caret sits outside the text flow and the motion script places it after the last
- * typed character. Inside the flow it changed how lines wrap: it split the word being
- * typed, and with balanced wrapping it fell onto an empty line below the heading.
- */
-.caret {
-  display: none;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0.52em;
-  height: 0.9em;
-  background: var(--color-accent);
-  pointer-events: none;
-}
-
-.typing [data-typed-rest] {
-  color: transparent;
-}
-
-.typing .is-active .caret {
-  display: block;
-}
-
-/* A few blinks, then a steady caret: blinking for more than 5s next to text fails WCAG 2.2.2. */
-.typing .is-active.is-done .caret {
-  animation: caret-blink 1.06s steps(1) 4;
-}
-
-@keyframes caret-blink {
-  50% {
-    opacity: 0;
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.15rem;
+    padding: 0.9rem 1.55rem;
+    background: #de231f;
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   }
-}
 
-.typing [data-reveal] {
-  opacity: 0;
-  transform: translateY(6px);
-  transition:
-    opacity 400ms var(--ease-out),
-    transform 400ms var(--ease-out);
-}
+  .action:hover, .action:active {
+    background: #f02d27;
+    color: white;
+  }
 
-.typing [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
+  .action:focus-visible {
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 48rem) {
+    .page-shell {
+      width: 89%;
+    }
+  }
 }
