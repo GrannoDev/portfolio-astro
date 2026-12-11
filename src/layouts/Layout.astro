@@ -170,10 +170,11 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body id="top">
-    <main>
-      <slot />
-    </main>
-
-    <Footer {...contact} />
+    <div class="isolate overflow-clip">
+      <main>
+        <slot />
+      </main>
+      <Footer {...contact} />
+    </div>
   </body>
 </html>

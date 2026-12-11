@@ -1,0 +1,147 @@
+---
+const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i) / count);
+---
+
+<div class="gearbox mechanism" aria-hidden="true">
+  <svg viewBox="0 0 1000 800" stroke-linejoin="round">
+    <defs>
+      <linearGradient id="gear-steel" x2=".28" y2="1">
+        <stop stop-color="#747780" />
+        <stop offset=".22" stop-color="#454851" />
+        <stop offset=".59" stop-color="#2d2e35" />
+        <stop offset="1" stop-color="#53525a" />
+      </linearGradient>
+      <linearGradient id="edge" x2=".4" y2="1">
+        <stop stop-color="#e2e2e4" />
+        <stop offset=".46" stop-color="#676970" />
+        <stop offset=".8" stop-color="#242429" />
+        <stop offset="1" stop-color="#85868e" />
+      </linearGradient>
+      <linearGradient id="brass" x2=".15" y2="1">
+        <stop stop-color="#ffd891" />
+        <stop offset=".39" stop-color="#976139" />
+        <stop offset=".78" stop-color="#552d1c" />
+        <stop offset="1" stop-color="#b07f47" />
+      </linearGradient>
+      <radialGradient id="face">
+        <stop stop-color="#121319" />
+        <stop offset=".47" stop-color="#43454d" />
+        <stop offset=".86" stop-color="#2d3039" />
+        <stop offset="1" stop-color="#484951" />
+      </radialGradient>
+      <radialGradient id="socket">
+        <stop offset=".62" stop-color="#07080a" />
+        <stop offset=".8" stop-color="#191a1d" />
+        <stop offset=".81" stop-color="#050506" />
+        <stop offset="1" stop-color="#101014" />
+      </radialGradient>
+
+      <!-- A common 10-unit module gives the two wheels the same tooth pitch. -->
+      <path id="tooth" d="M-14-166Q-10-167-9.5-171Q-8-182-4-189.5H4Q8-182 9.5-171Q10-167 14-166" />
+      <path id="pinion-tooth" d="M-14-75Q-10-76-9-81Q-8-92-3.5-99.5H3.5Q8-92 9-81Q10-76 14-75" />
+      <g id="wheel">
+        <circle r="168" stroke="none" />
+        {angles(36).map(angle => <use href="#tooth" transform={`rotate(${angle})`} />)}
+      </g>
+      <g id="pinion">
+        <circle r="77.7" stroke="none" />
+        {angles(18).map(angle => <use href="#pinion-tooth" transform={`rotate(${angle})`} />)}
+      </g>
+      <g id="spoke">
+        <path d="M-43-116Q-47-124-38-127A133 133 0 0 1 38-127Q47-124 43-116L22-71Q19-65 13-66A68 68 0 0 0-13-66Q-19-65-22-71Z"
+              fill="#090a0d" stroke="url(#edge)" stroke-width="2" />
+        <path d="M-42-115Q-46-124-37-126A132 132 0 0 1 37-126Q46-124 42-115A136 136 0 0 0-42-115" fill="#17181e" />
+        <g transform="rotate(30)">
+          <circle cy="-146" r="7" fill="url(#socket)" stroke="url(#edge)" stroke-width="1.5" />
+          <path d="M-4-86V-118Q0-126 4-118V-86Q0-80-4-86Z" fill="#17181d" stroke="#61626c" />
+        </g>
+        <path d="M-16-148Q0-150 16-148" stroke="url(#brass)" stroke-width="3" fill="none" />
+      </g>
+      <g id="drill">
+        <circle cy="-51" r="11" fill="url(#socket)" stroke="url(#edge)" stroke-width="2" />
+        <circle cy="-51" r="8" fill="#06070a" />
+      </g>
+      <g id="bearing">
+        <circle r="54" fill="#101114" stroke="url(#edge)" stroke-width="2" />
+        <circle r="48" stroke="url(#brass)" stroke-width="6" fill="none" />
+        <circle r="39" fill="url(#gear-steel)" stroke="url(#edge)" stroke-width="2" />
+        <circle r="32" fill="#15151a" stroke="#09090b" stroke-width="2" />
+        <path d="M-12-21H12L24 0 12 21H-12L-24 0Z" fill="url(#gear-steel)" stroke="url(#edge)" stroke-width="2" />
+        <path d="M-6-10H6L12 0 6 10H-6L-12 0Z" fill="#09090b" />
+      </g>
+    </defs>
+
+    <!-- The 180 and 90 unit pitch circles touch at -30 degrees.
+         Half a tooth of offset aligns the pinion gaps with the wheel. -->
+    <g transform="translate(380 480)">
+      <g class="wheel">
+        <use href="#wheel" y="6" fill="#14151a" stroke="#050507" stroke-width="2" />
+        <use href="#wheel" fill="url(#gear-steel)" stroke="url(#edge)" stroke-width="1.5" />
+        <circle r="166" fill="url(#gear-steel)" stroke="#858790" />
+        <circle r="160" fill="#101115" stroke="#24262b" stroke-width="3" />
+        <circle r="155" fill="url(#face)" stroke="url(#edge)" stroke-width="2" />
+        <circle r="139" fill="none" stroke="#16171c" stroke-width="2" />
+        <circle r="62" fill="url(#gear-steel)" stroke="url(#edge)" />
+        {angles(6).map(angle => <use href="#spoke" transform={`rotate(${angle})`} />)}
+        <use href="#bearing" />
+      </g>
+    </g>
+    <g transform="translate(613.83 345) rotate(10)">
+      <g class="pinion">
+        <use href="#pinion" y="6" fill="#14151a" stroke="#050507" stroke-width="2" />
+        <use href="#pinion" fill="url(#gear-steel)" stroke="url(#edge)" stroke-width="1.5" />
+        <circle r="76" fill="url(#gear-steel)" stroke="#858790" />
+        <circle r="71" fill="#101115" stroke="#24262b" stroke-width="2" />
+        <circle r="67" fill="url(#face)" stroke="url(#edge)" stroke-width="2" />
+        {angles(9).map(angle => <use href="#drill" transform={`rotate(${angle})`} />)}
+        <use href="#bearing" transform="scale(.62)" />
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  /* The two plates leave a diagonal opening in the graphite surface. */
+  .gearbox {
+    left: 54%;
+    top: clamp(5rem, 7.5vw, 7rem);
+    width: min(58vw, 50rem);
+    aspect-ratio: 1000 / 800;
+    translate: -38% -60%;
+    transform-origin: 38% 60%;
+    mask-image: radial-gradient(ellipse closest-side, #000 32%, transparent 98%);
+    background:
+      radial-gradient(ellipse at 61% 40%, #2d0b08, transparent 26%),
+      #040405;
+  }
+
+  .gearbox::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 64% 30%, #ff390d24, transparent 30%),
+      linear-gradient(139deg,
+        #101114 19%, #1b1c20 33%, #0c0d0e 33.2%, #050507 34%, #2c2d30 34.1%,
+        #16171a 34.3%, #242629 38%, #404145 38.1%, #101014 38.22%, #040405 39%,
+        #000b 40%, #0002 46% 52%, #000c 58%,
+        #060607 60%, #292b2e 60.2%, #0c0d0e 60.4%, #201e1e 61.2%,
+        #751a12 61.4%, #e53320 61.5%, #350c09 61.65%, #070709 62%,
+        #37383d 62.2%, #1d1d21 62.4%, #121317 76%);
+  }
+
+  @media (width < 48rem) {
+    .gearbox {
+      width: min(115vw, 32rem);
+      left: max(98%, 20.75rem);
+      top: clamp(5.5rem, 27vw, 7.5rem);
+      rotate: -90deg;
+      opacity: .8;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .wheel { animation: revolution 60s linear infinite; }
+    .pinion { animation: revolution 30s linear infinite reverse; }
+  }
+</style>

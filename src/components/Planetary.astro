@@ -1,0 +1,130 @@
+---
+// The pitch radius of the ring equals the sun radius plus two planet radii.
+const sun = 30;
+const planet = 18;
+const ring = sun + 2 * planet;
+const pitchRadius = (teeth: number) => 2.5 * teeth;
+const centres = pitchRadius(sun) + pitchRadius(planet);
+
+function teeth(count: number, internal = false) {
+  const radius = pitchRadius(count);
+  const root = radius + (internal ? 6 : -6);
+  const tip = radius + (internal ? -5 : 5);
+  function point(index: number, r: number) {
+    const theta = index * 2 * Math.PI / count;
+    return `${(Math.sin(theta) * r).toFixed(1)} ${(-Math.cos(theta) * r).toFixed(1)}`;
+  }
+  return 'M' + Array.from({length: count}, (_, i) =>
+    [point(i - .35, root), point(i - .12, tip), point(i + .12, tip), point(i + .35, root)].join(' ')
+  ).join(' ') + 'Z';
+}
+---
+
+<svg class="planetary mechanism" aria-hidden="true" viewBox="-250 -250 500 500" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="titanium" x2=".28" y2="1">
+      <stop stop-color="#565861" />
+      <stop offset=".31" stop-color="#24252b" />
+      <stop offset=".76" stop-color="#101115" />
+      <stop offset="1" stop-color="#35373f" />
+    </linearGradient>
+    <linearGradient id="lip" x2=".27" y2="1">
+      <stop stop-color="#85868e" />
+      <stop offset=".4" stop-color="#454449" />
+      <stop offset=".72" stop-color="#1b1b20" />
+      <stop offset="1" stop-color="#635d54" />
+    </linearGradient>
+    <radialGradient id="bronze">
+      <stop stop-color="#1e1713" />
+      <stop offset=".76" stop-color="#452b1c" />
+      <stop offset="1" stop-color="#986239" />
+    </radialGradient>
+    <radialGradient id="recess">
+      <stop offset=".7" stop-color="#030304" />
+      <stop offset=".86" stop-color="#050506" stop-opacity=".85" />
+      <stop offset="1" stop-color="#050506" stop-opacity="0" />
+    </radialGradient>
+    <g id="shaft">
+      <circle r="13" fill="#060608" stroke="url(#lip)" stroke-width="2" />
+      <circle r="9" stroke="#75553a" stroke-width="2" />
+      <path d="M-3-5H3L6 0 3 5H-3L-6 0Z" fill="url(#lip)" />
+    </g>
+    <g id="satellite">
+      <path d={teeth(planet)} fill="url(#titanium)" stroke="url(#lip)" stroke-width="2" />
+      <circle r="34" stroke="#07070a" stroke-width="3" />
+      {[0, 90, 180, 270].map(angle => (
+        <circle transform={`rotate(${angle})`} cy="-25" r="5" fill="#050507" stroke="#4d4c50" />
+      ))}
+    </g>
+  </defs>
+
+  <!-- A recessed, internally toothed ring with three illuminated slots. -->
+  <circle r="250" fill="url(#recess)" />
+  <circle r="221" stroke="#050507" stroke-width="9" />
+  <circle r="219" fill="url(#titanium)" stroke="url(#lip)" stroke-width="2" />
+  <circle r="207" stroke="#09090b" stroke-width="4" />
+  <circle r="199" stroke="#777378" stroke-width="5" stroke-dasharray="1 5" />
+  <circle r="188" stroke="#0a0a0b" stroke-width="11" />
+  <circle r="182" fill="#060609" stroke="url(#lip)" />
+  <path d={`M-178 0a178 178 0 1 0 356 0a178 178 0 1 0-356 0Z${teeth(ring, true)}`}
+        fill="url(#titanium)" fill-rule="evenodd" stroke="url(#lip)" stroke-width="1.5" />
+  {[0, 120, 240].map(angle => (
+    <g transform={`rotate(${angle})`}>
+      <path d="M-117-147A188 188 0 0 1 117-147" stroke="#5c170f" stroke-width="7" />
+      <path d="M-117-147A188 188 0 0 1 117-147" stroke="#ff422d" stroke-width="2" stroke-dasharray="66 5 7 5 28 5 80 5 7 5" />
+      <use href="#shaft" transform="rotate(60) translate(0 -194) scale(.8)" />
+    </g>
+  ))}
+
+  <g class="carrier">
+    <g class="sun">
+      <path d={teeth(sun)} fill="url(#bronze)" stroke="#b37c4a" stroke-width="1.5" />
+      <circle r="64" stroke="#19100e" stroke-width="3" />
+      {Array.from({length: 10}, (_, i) => (
+        <circle transform={`rotate(${36 * i})`} cy="-51" r="8" fill="#080709" stroke="#80512f" />
+      ))}
+    </g>
+    {[0, 120, 240].map(angle => (
+      <g transform={`rotate(${angle})`}>
+        <g transform={`translate(0 ${-centres})`}>
+          <g class="planet"><use href="#satellite" transform={`rotate(${180 / planet})`} /></g>
+        </g>
+        <path d="M-24-20-16-120A16 16 0 0 1 16-120L24-20Z" fill="url(#titanium)" stroke="url(#lip)" stroke-width="2" />
+        <path d="M-6-44-3-96H3L6-44Z" fill="#0b0b0f" stroke="#323338" />
+        <use href="#shaft" y={-centres} />
+      </g>
+    ))}
+    <circle r="39" fill="url(#titanium)" stroke="#111114" stroke-width="4" />
+    <circle r="31" stroke="url(#lip)" stroke-width="3" />
+    <use href="#shaft" transform="scale(1.7)" />
+  </g>
+</svg>
+
+<style>
+  .planetary {
+    left: -7%;
+    width: 38%;
+    top: 8rem;
+    height: calc(100% - 9.5rem);
+    opacity: .76;
+  }
+
+  @media (width < 64rem) {
+    .planetary {
+      left: auto;
+      right: -6%;
+      width: min(43%, 10rem);
+      height: auto;
+      top: 3rem;
+      translate: 0 -50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Each ring tooth passes in two seconds. In the rotating carrier's
+       frame, the sun and planets advance one tooth in that same time. */
+    .carrier { animation: revolution 132s linear infinite; }
+    .sun { animation: revolution 60s linear infinite; }
+    .planet { animation: revolution 36s linear infinite reverse; }
+  }
+</style>

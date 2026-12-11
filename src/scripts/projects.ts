@@ -39,7 +39,11 @@ function setupFilters(group: HTMLElement) {
     }
     pair(before);
     const transition = document.startViewTransition({
-      types: ['projects', index > active ? 'projects-next' : 'projects-previous'],
+      types: [
+        'projects',
+        index > active ? 'projects-next' : 'projects-previous',
+        after.length < before.length ? 'projects-contract' : 'projects-expand',
+      ],
       update() {
         if (button.getAttribute('aria-pressed') !== 'true') return;
         update();

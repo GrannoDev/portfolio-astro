@@ -2,6 +2,7 @@
 import {getImage, Image} from 'astro:assets';
 import Technologies from './Technologies.astro';
 import Arrow from './Arrow.astro';
+import Gearbox from './Gearbox.astro';
 import Globe from './scenes/Globe.astro';
 import Wall from './scenes/Wall.astro';
 import Split from './scenes/Split.astro';
@@ -22,6 +23,7 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
 
 {projects.length > 0 && (
   <section id="projects" aria-labelledby="projects-title" class="section page-shell">
+    <Gearbox />
     <div id="side" class="mb-8 flex flex-wrap items-center justify-between gap-5">
       <h2 class="section-title" id="projects-title">Selected projects</h2>
       {kinds.size > 1 && (
@@ -137,7 +139,7 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
     border-radius: 16px;
     background: #111113;
     color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px #ffffff12;
+    box-shadow: inset 0 0 0 1px #ffffff15;
     overflow: hidden;
   }
 
@@ -264,15 +266,10 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
   :root:active-view-transition-type(projects) #about { view-transition-name: about; }
   :root:active-view-transition-type(projects) footer { view-transition-name: footer; }
 
-  /* The next section covers the departing row as the grid contracts. */
+  /* Clear a departing row before sliding the artwork into that space.
+     The metal surface stays visible throughout the transition. */
   :root:active-view-transition-type(projects) :is(#releases, #about, footer) {
     view-transition-class: following;
-  }
-
-  ::view-transition-group(*.following) {
-    background: var(--color-ground);
-    box-shadow: 0 0 0 18px var(--color-ground);
-    z-index: 1;
   }
 
   :root:active-view-transition-type(projects)::view-transition {
@@ -282,6 +279,11 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
   :root:active-view-transition-type(projects)::view-transition-group(*) {
     animation-duration: 250ms;
     animation-timing-function: var(--ease-out);
+  }
+
+  :root:active-view-transition-type(projects-contract)::view-transition-group(*.following) {
+    animation-delay: 100ms;
+    animation-duration: 150ms;
   }
 
   :root:active-view-transition-type(projects-next) {
@@ -315,6 +317,12 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
   ::view-transition-new(*.tile) {
     --start: var(--arriving);
     --in: var(--shift);
+  }
+
+  ::view-transition-old(*.tile):only-child { animation-duration: 100ms; }
+  :root:active-view-transition-type(projects-expand)::view-transition-new(*.tile):only-child {
+    animation-delay: 100ms;
+    animation-duration: 150ms;
   }
 
   @keyframes swap {

@@ -1,5 +1,6 @@
 ---
 import Arrow from './Arrow.astro';
+import BeltDrive from './BeltDrive.astro';
 import Envelope from './Envelope.astro';
 import ProfileIcon from './ProfileIcon.astro';
 import {siteConfig, type Profile} from '../data/site';
@@ -13,6 +14,7 @@ const {email, profiles} = Astro.props;
 ---
 
 <footer id="contact" class="section page-shell" aria-labelledby="contact-title">
+  <BeltDrive />
   <div class="contacts">
     <div class="email">
       <h2 class="section-title" id="contact-title">Get in touch</h2>

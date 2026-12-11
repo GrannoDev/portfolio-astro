@@ -168,7 +168,8 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     inset: -20% -50%;
     background:
       linear-gradient(#ff614916 1px, transparent 1px) center / 46px 46px,
-      linear-gradient(90deg, #ff614916 1px, transparent 1px) center / 46px 46px;
+      linear-gradient(90deg, #ff614916 1px, transparent 1px) center / 46px 46px,
+      radial-gradient(ellipse, #310c0b 6%, transparent 69%);
     mask-image: radial-gradient(ellipse, black, transparent 69%);
   }
 
@@ -196,7 +197,11 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     }
 
     .core::after {
-      mask-image: radial-gradient(ellipse 50% 62% at 44% 50%, black 24%, transparent 64%);
+      /* Counter the -41 degree rotation so the glow fades above the name. */
+      mask-image:
+        radial-gradient(ellipse 50% 62% at 44% 50%, black 24%, transparent 64%),
+        linear-gradient(221deg, black 64%, transparent 68%);
+      mask-composite: intersect;
     }
   }
 

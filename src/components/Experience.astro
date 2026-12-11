@@ -1,5 +1,6 @@
 ---
 import {roles as defaultRoles, type Role} from '../data/work';
+import Planetary from './Planetary.astro';
 
 interface Props {
   roles?: Role[];
@@ -10,6 +11,7 @@ const {roles = defaultRoles} = Astro.props;
 
 {roles.length > 0 && (
   <section class="page-shell section grid items-start gap-10 lg:grid-cols-[1fr_2fr]" id="releases" aria-labelledby="experience-title">
+    <Planetary />
     <h2 class="section-title" id="experience-title">Experience</h2>
     <ol>
       {roles.map((role) => (
