@@ -1,0 +1,21 @@
+---
+import {siBluesky, siGithub, siMastodon, siX} from 'simple-icons';
+import {profiles, type Profile} from '../data/site';
+
+type Props = Pick<Profile, 'label'>;
+
+const paths: Partial<Record<string, string>> = {
+  [profiles.github.label]: siGithub.path,
+  [profiles.linkedin.label]: 'M3 1h18q2 0 2 2v18q0 2-2 2H3q-2 0-2-2V3q0-2 2-2Zm1.4 8.3v10.3h3.2V9.3ZM6 4.1a1.85 1.85 0 1 0 0 3.7 1.85 1.85 0 0 0 0-3.7Zm4 5.2v10.3h3.2V14c0-3.1 3.7-3.3 3.7 0v5.6H20v-6.3c0-5.2-5.1-5.1-6.9-2.7V9.3Z',
+  [profiles.x.label]: siX.path,
+  Bluesky: siBluesky.path,
+  Mastodon: siMastodon.path,
+};
+const path = paths[Astro.props.label];
+---
+
+{path ? (
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" width="21" height="21">
+    <path d={path} fill-rule="evenodd" />
+  </svg>
+) : <slot />}

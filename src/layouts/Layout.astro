@@ -2,7 +2,9 @@
 import '../assets/app.css';
 import schibstedLatin from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
 import Arrow from '../components/Arrow.astro';
-import {siteConfig, profiles, type Profile} from '../data/site';
+import Footer from '../components/Footer.astro';
+import type {ComponentProps} from 'astro/types';
+import {siteConfig, profiles} from '../data/site';
 import {projects} from '../data/projects';
 
 interface Props {
@@ -11,7 +13,7 @@ interface Props {
   pathname?: string;
   image?: string;
   /** Overrides the footer contact links; only the dev data route passes it. */
-  contact?: {email: string; profiles: Profile[]};
+  contact?: ComponentProps<typeof Footer>;
 }
 
 const {
@@ -193,29 +195,7 @@ const schema = {
       <slot />
     </main>
 
-    <footer id="contact" class="section page-shell">
-      <div class="flex flex-wrap items-center justify-between gap-8">
-        <div>
-          <h2 class="section-title mb-5">Get in touch</h2>
-          <a class="text-xl font-medium text-gold hover:underline md:text-2xl" href={`mailto:${contact.email}`}>{contact.email}</a>
-        </div>
-        <ul class="flex flex-wrap gap-6" aria-label="Profiles">
-          {
-            contact.profiles.map(({label, href}) => (
-              <li>
-                <a class="flex items-center gap-2" href={href} target="_blank" rel="me noopener noreferrer">
-                  {label} <Arrow />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <div class="mt-14 flex flex-wrap items-center justify-between gap-5 text-sm text-muted">
-        <p>&copy; {new Date().getFullYear()} {siteConfig.name}</p>
-        <a href="#top" class="flex items-center gap-2">Back to top <Arrow direction="up" /></a>
-      </div>
-    </footer>
+    <Footer {...contact} />
     <script>
       const menu = document.querySelector<HTMLButtonElement>('header button')!;
       const nav = document.querySelector<HTMLElement>('header nav')!;

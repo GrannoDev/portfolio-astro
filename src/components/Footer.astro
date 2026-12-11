@@ -1,0 +1,270 @@
+---
+import Arrow from './Arrow.astro';
+import ProfileIcon from './ProfileIcon.astro';
+import {siteConfig, type Profile} from '../data/site';
+
+interface Props {
+  email: string;
+  profiles: Profile[];
+}
+
+const {email, profiles} = Astro.props;
+---
+
+<footer id="contact" class="section page-shell" aria-labelledby="contact-title">
+  <div class="contacts">
+    <div class="email">
+      <h2 class="section-title" id="contact-title">Get in touch</h2>
+      <div class="address">
+        <a class="mail" href={`mailto:${email}`}>
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="#28190e"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="28" height="20" rx="3" />
+            <path class="flap" d="M3 8 14 16a3.5 3.5 0 0 0 4 0L29 8" />
+            <g class="letter" stroke="none">
+              <rect x="6" y="10" width="20" height="13" rx="1.5" fill="#ffdfa1" />
+              <path d="M10 14h12m-12 3h7" stroke="#874219" stroke-width="1.3" />
+            </g>
+            <path d="M2 10Q2 7 4 8L14 16a3.5 3.5 0 0 0 4 0L28 8Q30 7 30 10V24q0 3-3 3H5q-3 0-3-3Z" />
+            <path d="M3 26l9-11m17 11-9-11" />
+          </svg>
+          <span>{email}</span>
+        </a>
+        <button type="button" class="copy" aria-label="Copy email address" title="Copy email address" hidden>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <g class="sheets">
+              <rect x="8" y="8" width="13" height="13" rx="2.5" />
+              <path d="M15.5 4.5q0-2-2-2H5q-2.5 0-2.5 2.5v8.5q0 2 2 2" />
+            </g>
+            <path class="check" d="m4 12 5 5L20 6" />
+          </svg>
+        </button>
+        <span class="feedback" role="status"></span>
+      </div>
+    </div>
+    {profiles.length > 0 && (
+      <ul class="profiles" aria-label="Profiles">
+        {profiles.map(({label, href}) => (
+          <li>
+            <a class="profile" href={href} target="_blank" rel="me noopener noreferrer">
+              <span class="emblem"><ProfileIcon label={label}><Arrow /></ProfileIcon></span>
+              <span class="label">{label}<span class="exit"><Arrow /><Arrow /></span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+  <div class="credits flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
+    <p>&copy; {new Date().getFullYear()} {siteConfig.name}</p>
+    <a href="#top" class="flex min-h-11 items-center gap-2">Back to top <Arrow direction="up" /></a>
+  </div>
+</footer>
+
+<script>
+  const copy = document.querySelector<HTMLButtonElement>('#contact .copy')!;
+  const address = document.querySelector<HTMLElement>('#contact .mail span')!;
+  const feedback = document.querySelector<HTMLElement>('#contact .feedback')!;
+  if (navigator.clipboard) {
+    copy.hidden = false;
+    let reset: number;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        copy.classList.add('copied');
+        feedback.textContent = 'Email copied';
+      } catch {
+        copy.classList.remove('copied');
+        window.getSelection()?.selectAllChildren(address);
+        feedback.textContent = 'Copy the selected address';
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => {
+        copy.classList.remove('copied');
+        feedback.textContent = '';
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  footer {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  .contacts, .address, .mail, .profiles, .label {
+    display: flex;
+    align-items: center;
+  }
+
+  .contacts {
+    justify-content: space-between;
+    gap: 2.5rem 1.5rem;
+  }
+
+  .email, .mail, .profiles li { min-width: 0; }
+
+  .address {
+    position: relative;
+    gap: .75rem;
+    margin-top: 1.15rem;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .mail {
+    gap: .5em;
+    min-height: 2.75rem;
+    font-weight: 500;
+    letter-spacing: -.03em;
+    font-size: clamp(1.25rem, 2.25vw, 2rem);
+    color: var(--color-gold);
+    line-height: 1.3;
+  }
+
+  .mail svg { flex: none; width: 1.25em; height: 1.25em; overflow: visible; }
+  .flap { transform-origin: 16px 8px; }
+  .letter, .check, .copied .sheets { opacity: 0; }
+  .copied .check { opacity: 1; }
+
+  .copy {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--color-body);
+    border-radius: 50%;
+    background: #171719;
+    border: 1px solid #343438;
+    box-shadow: inset 0 1px #ffffff0f;
+  }
+
+  .copy:is(:focus-visible, :active, .copied) {
+    color: var(--color-gold);
+    border-color: #916738;
+  }
+
+  .feedback {
+    position: absolute;
+    right: 0;
+    top: calc(100% + .4rem);
+    color: var(--color-gold);
+    font-size: .875rem;
+    pointer-events: none;
+  }
+
+  .profiles {
+    flex: none;
+    width: min(100%, clamp(22rem, 36vw, 30rem));
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1.5rem .5rem;
+  }
+
+  .profiles li {
+    flex: 1 1 5.25rem;
+    max-width: 10rem;
+  }
+
+  .profile {
+    display: grid;
+    justify-items: center;
+    gap: .9rem;
+    border-radius: .75rem;
+    font-weight: 500;
+    padding-block: .375rem;
+  }
+
+  .profile:focus-visible {
+    color: var(--color-gold);
+    outline-offset: 1px;
+  }
+
+  .emblem {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: clamp(3rem, 4.5vw, 4rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(155deg, #302e2e, #121214 74%);
+    box-shadow: inset 0 0 0 1px #ffffff20, inset 0 2px 2px #ffffff17, 0 4px 10px #000b;
+  }
+
+  .emblem :global(svg) { width: 46%; height: 46%; }
+
+  .emblem::before, .emblem::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+  }
+
+  .emblem::before {
+    inset: -5px;
+    background: conic-gradient(from 25deg, #ff483c 42deg, #393336 42deg 180deg, #efb961 180deg 204deg, #393336 204deg);
+    mask: radial-gradient(closest-side, transparent calc(100% - 2px), black calc(100% - 1px));
+  }
+
+  .emblem::after {
+    inset: 0;
+    opacity: 0;
+    box-shadow: inset 0 -3px 12px #fb301642, 0 0 22px #ef260d4a;
+  }
+
+  .profile:is(:active, :focus-visible) .emblem::after { opacity: 1; }
+
+  .label { gap: .32rem; font-size: .96rem; }
+  .exit { position: relative; overflow: hidden; color: var(--color-muted); }
+  .exit :global(svg) { width: 1em; height: 1em; }
+  .exit :global(svg + svg) { position: absolute; inset: 0; transform: translate(-120%, 120%); color: var(--color-gold); }
+
+  .credits {
+    margin-top: clamp(2.5rem, 4vw, 3.75rem);
+    border-top: 1px solid var(--color-rule);
+    padding-top: 1.25rem;
+  }
+
+  @media (width < 52rem) {
+    .contacts { flex-direction: column; text-align: center; }
+    .email { max-width: 100%; }
+    .section-title { justify-content: center; }
+    .address { margin-inline: auto; gap: .55rem; }
+    .mail { font-size: clamp(1rem, 5.4vw, 1.65rem); }
+    .profiles { width: min(100%, 25rem); }
+    .label { font-size: .875rem; gap: .2rem; }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copy:hover { color: var(--color-gold); border-color: #916738; }
+    .mail:hover { color: #ffdda6; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheets, .check, .flap, .letter, .exit :global(svg), .emblem::before, .emblem::after {
+      transition: transform 200ms var(--ease-out), opacity 160ms ease;
+    }
+
+    .copied .sheets { transform: translateY(-4px); }
+    .copy:not(.copied) .check { transform: translateY(4px); }
+    .copy:active, .profile:active { transform: scale(.96); }
+
+    .feedback:empty {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .feedback:not(:empty) { transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .mail:is(:hover, :focus-visible) .flap { transform: rotateX(180deg); }
+      .mail:is(:hover, :focus-visible) .letter { transform: translateY(-7px); opacity: 1; transition-delay: 80ms; }
+      .profile:is(:hover, :focus-visible) .emblem::before { transform: rotate(75deg); }
+      .profile:hover .emblem::after { opacity: 1; }
+      .profile:hover .exit :global(svg) { transform: translate(120%, -120%); }
+      .profile:hover .exit :global(svg + svg) { transform: none; }
+    }
+  }
+</style>

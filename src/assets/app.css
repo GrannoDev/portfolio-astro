@@ -190,12 +190,12 @@
         transition: transform 250ms ease;
       }
 
-      .action svg, footer a svg {
+      .action svg, footer a[href="#top"] svg {
         transition: transform 200ms var(--ease-out);
       }
 
       .action:hover svg { transform: translateY(3px); }
-      .contact:hover svg, footer li a:hover svg { transform: translate(2px, -2px); }
+      .contact:hover svg { transform: translate(2px, -2px); }
       footer a[href="#top"]:hover svg { transform: translateY(-3px); }
     }
 
