@@ -35,10 +35,10 @@ const paths: Partial<Record<string, string>> = {
 ---
 
 <ul aria-label="Technologies" class="flex flex-wrap gap-x-4 gap-y-2.5">
-  {items.map((name) => (
+  {items.map((name, index) => (
     <li class="flex min-w-0 items-center gap-1.5">
       {paths[name] && (
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="size-[1.25em] shrink-0">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" class="size-[1.25em] shrink-0" style={`--step:${index}`}>
           <path d={paths[name]} />
         </svg>
       )}

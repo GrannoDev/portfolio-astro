@@ -1,7 +1,13 @@
 ---
-import {Image} from 'astro:assets';
+import {getImage, Image} from 'astro:assets';
 import Technologies from './Technologies.astro';
 import Arrow from './Arrow.astro';
+import Globe from './scenes/Globe.astro';
+import Wall from './scenes/Wall.astro';
+import Split from './scenes/Split.astro';
+import Pinball from './scenes/Pinball.astro';
+import Hand from './scenes/Hand.astro';
+import Lake from './scenes/Lake.astro';
 import {projects as defaultProjects, type Project} from '../data/projects';
 
 interface Props {
@@ -11,102 +17,163 @@ interface Props {
 const {projects = defaultProjects} = Astro.props;
 const kinds = new Set(projects.map((project) => project.kind));
 const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'all' | Project['kind'], string>;
+const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: Hand, lake: Lake};
 ---
 
 {projects.length > 0 && (
   <section id="projects" aria-labelledby="projects-title" class="section page-shell">
     <div id="side" class="mb-8 flex flex-wrap items-center justify-between gap-5">
       <h2 class="section-title" id="projects-title">Selected projects</h2>
-      {kinds.size > 1 && <div role="group" aria-label="Filter projects" class="filters" hidden>
-        {Object.entries(filters).map(([kind, label]) => (
-          <button type="button" data-filter={kind} aria-pressed={kind === 'all'}>{label}</button>
-        ))}
-      </div>}
+      {kinds.size > 1 && (
+        <div role="group" aria-label="Filter projects" class="filters" hidden>
+          {Object.entries(filters).map(([kind, label]) => (
+            <button type="button" data-filter={kind} aria-pressed={kind === 'all'} aria-controls="project-list">{label}</button>
+          ))}
+          <span class="selector" aria-hidden="true">
+            <span class="labels">
+              {Object.values(filters).map((label) => <span>{label}</span>)}
+            </span>
+          </span>
+        </div>
+      )}
     </div>
-    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project) => (
-        <li data-kind={project.kind}>
-          <a href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
-            <div class="preview">
-              <svg class="contours" viewBox="0 0 400 180" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width=".75" aria-hidden="true">
-                {Array.from({length: 24}, (_, i) => (
-                  <path d={`M-8 ${30+i*8} C104 ${-66+i*16} 198 ${285-i*6} 410 ${70-i*8}`} />
-                ))}
-              </svg>
-              <Image src={project.logo} alt="" width={420} class="relative h-auto max-h-20 w-auto max-w-[59%] object-contain" />
-              <span class="launch absolute top-4 right-4"><Arrow /></span>
-            </div>
-            <div class="p-6">
-              <h3 class="text-xl font-semibold tracking-tight">{project.title}</h3>
-              {project.description && <p class="mt-2 text-base/relaxed text-body">{project.description}</p>}
-            </div>
-            <div class="stack">
-              <Technologies items={project.stack} />
-            </div>
-          </a>
-        </li>
-      ))}
+    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="project-list">
+      {projects.map(async (project) => {
+        const Scene = project.scene && scenes[project.scene];
+        return (
+          <li data-kind={project.kind}>
+            <a class="project" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
+              <div class="preview" aria-hidden="true">
+                {Scene
+                  ? <Scene logo={(await getImage({src: project.logo, width: 240})).src} />
+                  : <Image src={project.logo} alt="" width={420} class="max-h-20 max-w-[59%] object-contain" />}
+                <span class="reflection"></span>
+              </div>
+              <div class="px-6 pt-5 pb-6">
+                <div class="flex items-center justify-between gap-3">
+                  <h3 class="text-[1.375rem] leading-tight font-semibold tracking-tight">{project.title}</h3>
+                  <span class="launch shrink-0" aria-hidden="true"><Arrow /><Arrow /></span>
+                </div>
+                {project.description && <p class="mt-2 text-base/relaxed text-body">{project.description}</p>}
+              </div>
+              <div class="stack">
+                <Technologies items={project.stack} />
+              </div>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </section>
 )}
 
 <script>
-  const group = document.querySelector<HTMLElement>('#projects [role="group"]');
-  if (group) {
-    const buttons = group.querySelectorAll('button');
-    const cards = document.querySelectorAll<HTMLElement>('#projects [data-kind]');
-    group.hidden = false;
-    buttons.forEach((button) => {
-      button.addEventListener('click', () => {
-        if (button.getAttribute('aria-pressed') === 'true') return;
-        const filter = button.dataset.filter;
-        buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-        cards.forEach((card) => {
-          card.hidden = filter !== 'all' && filter !== card.dataset.kind;
-        });
-      });
-    });
-  }
+  import '../scripts/projects';
 </script>
 
 <style>
+  /* Both sets of labels share the same column widths. The moving window
+     reveals the active colour exactly where its edge crosses each letter. */
   .filters {
-    display: flex;
-    padding: 4px;
+    --selected: 0;
+    --pad: 4px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: relative;
+    width: min(100%, 17rem);
+    padding: var(--pad);
     background: #101012;
     border: 1px solid var(--color-rule);
     border-radius: 2rem;
     box-shadow: inset 0 2px 6px #0008;
+    font-size: .94rem;
+    font-weight: 500;
+    text-align: center;
   }
 
   button {
-    position: relative;
-    isolation: isolate;
     border-radius: inherit;
-    padding: .5rem 1.15rem;
+    min-height: 2.5rem;
     color: var(--color-body);
-    font-size: .94rem;
-    font-weight: 500;
   }
 
-  button::before {
+  button:focus-visible {
+    outline-offset: 1px;
+    color: var(--color-ink);
+  }
+
+  .selector {
+    position: absolute;
+    inset: var(--pad) auto var(--pad) var(--pad);
+    width: calc((100% - 2 * var(--pad)) / var(--count));
+    transform: translateX(calc(var(--selected) * 100%));
+    border-radius: inherit;
+    background: linear-gradient(170deg, #473321, #261b12 85%);
+    box-shadow: inset 0 0 0 1px #8f6332, inset 0 2px 2px #ffc16740, 0 2px 6px #0006;
+    color: var(--color-gold);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .labels {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    width: calc(var(--count) * 100%);
+    height: 100%;
+    transform: translateX(calc(var(--selected) * -100% / var(--count)));
+  }
+
+  li {
+    min-width: 0;
+  }
+
+  .project {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border-radius: 16px;
+    background: #111113;
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px #ffffff12;
+    overflow: hidden;
+  }
+
+  .preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+    aspect-ratio: 400 / 212;
+    background: #181519;
+    pointer-events: none;
+  }
+
+  .preview > :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .preview::after {
     content: '';
     position: absolute;
-    z-index: -1;
     inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(#382d23, #211911);
-    border: 1px solid #6a4b2b;
-    box-shadow: inset 0 1px #ffdb9c22;
+    box-shadow: inset 0 0 0 1px #ffffff0f;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .reflection {
+    position: absolute;
+    width: 100%;
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, #ffe7c226, transparent);
     opacity: 0;
-  }
-
-  button:hover, button[aria-pressed='true'] {
-    color: var(--color-gold);
-  }
-
-  button[aria-pressed='true']::before {
-    opacity: 1;
+    mix-blend-mode: screen;
   }
 
   .stack {
@@ -118,95 +185,146 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
   }
 
   .launch {
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    aspect-ratio: 1;
-    background: #09090b66;
-    border: 1px solid #ffffff24;
-    border-radius: 50%;
-  }
-
-  li {
-    min-width: 0;
-    --tint: #ff3933;
-  }
-
-  li:nth-child(3n+2) {
-    --tint: #ffa43a;
-  }
-
-  li:nth-child(3n+3) {
-    --tint: #9c9bba;
-  }
-
-  a {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border: 1px solid var(--color-rule);
-    border-radius: 14px;
-    background: #101012;
-    overflow: hidden;
-  }
-
-  a:hover {
-    border-color: var(--color-gold);
-  }
-
-  .preview {
     position: relative;
     display: grid;
     place-items: center;
-    height: 11rem;
+    width: 2.125rem;
+    height: 2.125rem;
+    background: #1c1c1f;
+    box-shadow: inset 0 0 0 1px #ffffff1a;
+    border-radius: 50%;
     overflow: hidden;
-    background:
-      radial-gradient(ellipse at 10% 110%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 70%),
-      radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--tint) 12%, transparent), transparent 75%),
-      #151315;
-    color: var(--color-ink);
   }
 
-  .contours {
+  .launch::before {
+    content: '';
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    color: var(--tint);
-    opacity: .35;
-    mask-image: radial-gradient(ellipse, transparent 10%, black);
+    background: linear-gradient(135deg, #ffe0a6, #e8a649);
+    border-radius: inherit;
+    opacity: 0;
   }
 
-  li:nth-child(even) .contours {
-    transform: scaleX(-1);
+  .launch :global(svg) { position: absolute; }
+  .launch :global(svg + svg) { transform: translateY(180%); color: #28170b; }
+
+  .project[data-active] .launch::before { opacity: 1; }
+  .project[data-active] .launch :global(svg) { transform: translateY(-180%); }
+  .project[data-active] .launch :global(svg + svg) { transform: translateY(0); }
+  .project[data-active] .stack :global(svg) { color: var(--color-gold); }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover { color: white; }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    button::before {
-      transition: opacity 160ms ease, transform 200ms var(--ease-out);
+    .selector, .labels {
+      transition: transform 250ms var(--ease-out);
     }
 
-    button[aria-pressed='false']::before {
-      transform: scale(.95);
+    .launch :global(svg), .launch::before {
+      transition: transform 250ms var(--ease-out), opacity 160ms ease;
     }
 
-    li {
-      transition: opacity 200ms, transform 250ms var(--ease-out);
-      @starting-style {
-        opacity: .35;
-        transform: translateY(8px);
-      }
+    .project:active {
+      transform: scale(.985);
     }
+
+    .stack :global(svg) { transition: color 150ms ease; }
+    .project[data-active] .stack :global(svg) { transition-delay: calc(var(--step) * 16ms); }
 
     @media (hover: hover) and (pointer: fine) {
-      .preview img, .launch svg, .contours {
-        transition: transform 250ms var(--ease-out), opacity 200ms;
-      }
+      .reflection { transition: opacity 200ms, transform 200ms var(--ease-out); }
+      .project:hover .reflection { opacity: 1; }
+    }
+  }
+</style>
 
-      a:hover .preview img { transform: scale(1.045); }
-      a:hover .launch svg { transform: translate(2px, -2px); }
-      a:hover .contours { opacity: .65; transform: scale(1.12); }
-      li:nth-child(even) a:hover .contours { transform: scale(-1.12, 1.12); }
+<style is:global>
+  /* Keep the selector live while the artwork changes. The sections below
+     the grid follow its bottom edge when a row is added or removed. */
+  :root:active-view-transition-type(projects) {
+    view-transition-name: none;
+  }
+
+  :root:active-view-transition-type(projects) #project-list > li {
+    view-transition-name: var(--slot);
+    view-transition-class: var(--change);
+  }
+
+  :root:active-view-transition-type(projects) #project-list .stack { view-transition-name: var(--tech); }
+
+  ::view-transition-group(*.steady) {
+    overflow: clip;
+    background: #111113;
+    border-radius: 16px;
+  }
+
+  :root:active-view-transition-type(projects) #releases { view-transition-name: experience; }
+  :root:active-view-transition-type(projects) #about { view-transition-name: about; }
+  :root:active-view-transition-type(projects) footer { view-transition-name: footer; }
+
+  /* The next section covers the departing row as the grid contracts. */
+  :root:active-view-transition-type(projects) :is(#releases, #about, footer) {
+    view-transition-class: following;
+  }
+
+  ::view-transition-group(*.following) {
+    background: var(--color-ground);
+    box-shadow: 0 0 0 18px var(--color-ground);
+    z-index: 1;
+  }
+
+  :root:active-view-transition-type(projects)::view-transition {
+    pointer-events: none;
+  }
+
+  :root:active-view-transition-type(projects)::view-transition-group(*) {
+    animation-duration: 250ms;
+    animation-timing-function: var(--ease-out);
+  }
+
+  :root:active-view-transition-type(projects-next) {
+    --leaving: inset(0 100% 0 -12px round 16px);
+    --arriving: inset(0 -12px 0 100% round 16px);
+    --shift: 12px;
+  }
+
+  :root:active-view-transition-type(projects-previous) {
+    --leaving: inset(0 -12px 0 100% round 16px);
+    --arriving: inset(0 100% 0 -12px round 16px);
+    --shift: -12px;
+  }
+
+  ::view-transition-old(*.steady), ::view-transition-new(*.steady),
+  ::view-transition-old(*.tile), ::view-transition-new(*.tile) {
+    object-fit: none;
+    object-position: top;
+  }
+
+  ::view-transition-old(*.tile), ::view-transition-new(*.tile) {
+    mix-blend-mode: normal;
+    animation: swap 250ms ease both;
+  }
+
+  ::view-transition-old(*.tile) {
+    --end: var(--leaving);
+    --out: calc(-1 * var(--shift));
+  }
+
+  ::view-transition-new(*.tile) {
+    --start: var(--arriving);
+    --in: var(--shift);
+  }
+
+  @keyframes swap {
+    from {
+      clip-path: var(--start, inset(0 round 16px));
+      transform: translateX(var(--in, 0));
+    }
+    to {
+      clip-path: var(--end, inset(0 round 16px));
+      transform: translateX(var(--out, 0));
     }
   }
 </style>

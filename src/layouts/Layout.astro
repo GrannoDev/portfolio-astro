@@ -175,7 +175,8 @@ const schema = {
         </a>
         <button type="button" aria-controls="navigation" aria-expanded="false" aria-label="Menu" class="order-last md:hidden">
           <svg width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M1 7h24M1 17h24" />
+            <path d="M1 7h24" />
+            <path d="M1 17h24" />
           </svg>
         </button>
         <nav id="navigation" aria-label="Main">
@@ -217,7 +218,29 @@ const schema = {
     </footer>
     <script>
       const menu = document.querySelector<HTMLButtonElement>('header button')!;
-      const nav = document.querySelector('header nav')!;
+      const nav = document.querySelector<HTMLElement>('header nav')!;
+
+      // Move one underline between links. Keep its position across the gaps.
+      const home = nav.querySelector('a')!;
+      const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+      function moveUnderline(link: HTMLAnchorElement) {
+        if (menu.offsetWidth || !home.offsetWidth) return;
+        const x = link.offsetLeft - home.offsetLeft;
+        home.style.setProperty('--underline', `translateX(${x}px) scaleX(${link.offsetWidth / home.offsetWidth})`);
+      }
+
+      function resetUnderline() {
+        moveUnderline(nav.querySelector('a:focus-visible') ?? home);
+      }
+
+      for (const link of nav.querySelectorAll('a')) {
+        link.addEventListener('pointerenter', () => { if (mouse.matches) moveUnderline(link); });
+        link.addEventListener('focus', () => moveUnderline(link));
+      }
+      nav.addEventListener('pointerleave', resetUnderline);
+      nav.addEventListener('focusout', resetUnderline);
+      new ResizeObserver(resetUnderline).observe(nav);
+
       function toggleMenu(open: boolean) {
         menu.setAttribute('aria-expanded', String(open));
         nav.classList.toggle('open', open);
@@ -266,34 +289,40 @@ const schema = {
     padding-block: .6rem;
   }
 
-  nav a:first-child, nav a:hover {
+  nav a:first-child, nav a:focus-visible {
     color: white;
   }
 
-  nav a::after {
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover { color: white; }
+  }
+
+  nav a:first-child::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 2px;
     background: var(--color-red);
-    opacity: 0;
-    transform: scaleX(.35);
-  }
-
-  nav a:first-child::after, nav a:hover::after {
-    opacity: 1;
-    transform: scaleX(1);
+    transform-origin: left center;
+    transform: var(--underline, none);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    nav a::after {
-      transition: opacity 160ms ease, transform 200ms var(--ease-out);
+    nav a:first-child::after, button path {
+      transition: transform 200ms var(--ease-out);
     }
 
     @media (width < 48rem) {
-      nav.open {
+      nav {
         transform-origin: 95% top;
-        transition: opacity 160ms, transform 200ms var(--ease-out);
+        transition: opacity 160ms, transform 200ms var(--ease-out), display 200ms allow-discrete;
+        opacity: 0;
+        transform: translateY(-6px) scale(.98);
+      }
+
+      nav.open {
+        opacity: 1;
+        transform: none;
         @starting-style {
           opacity: 0;
           transform: translateY(-6px) scale(.98);
@@ -325,13 +354,17 @@ const schema = {
       display: block;
     }
 
-    nav a::after {
+    nav a:first-child::after {
       display: none;
     }
 
     button[aria-expanded="true"] {
       color: var(--color-red);
     }
+
+    button path { transform-origin: center; transform-box: fill-box; }
+    button[aria-expanded="true"] path:first-child { transform: translateY(5px) rotate(45deg); }
+    button[aria-expanded="true"] path:last-child { transform: translateY(-5px) rotate(-45deg); }
 
     button {
       padding: 9px;
@@ -341,7 +374,7 @@ const schema = {
     @media (scripting: none) {
       button { display: none; }
       header > div { flex-wrap: wrap; padding-block: 1rem; }
-      nav { display: flex; flex-wrap: wrap; position: static; order: 1; padding: 0; border: 0; gap: .75rem; }
+      nav { display: flex; flex-wrap: wrap; position: static; order: 1; padding: 0; border: 0; gap: .75rem; transform: none; opacity: 1; }
     }
   }
 </style>

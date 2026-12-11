@@ -1,0 +1,111 @@
+---
+interface Props { logo: string }
+const {logo} = Astro.props;
+
+const holds = [
+  [61, 190, -20, 1.15, 'hold'],
+  [161, 161, 12, .75, 'pinch'],
+  [242, 174, -28, .94, 'sloper'],
+  [309, 119, -58, 1.18, 'hold'],
+  [274, 64, 46, .74, 'pinch'],
+  [357, 33, -19, 1.12, 'sloper'],
+] as const;
+---
+<svg viewBox="0 0 400 212">
+  <defs>
+    <pattern id="bolts" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <circle r="1.7" cx="4" cy="5" fill="#ffffff15" />
+      <circle r="1.5" cx="4" cy="4" fill="#05060b" />
+    </pattern>
+    <linearGradient id="slab" x2=".95" y2=".25">
+      <stop stop-color="#131317" />
+      <stop offset=".6" stop-color="#1b191c" />
+      <stop offset="1" stop-color="#42332f" />
+    </linearGradient>
+    <linearGradient id="volume" x2=".7" y2="1">
+      <stop stop-color="#65564a" />
+      <stop offset=".7" stop-color="#29252a" />
+      <stop offset="1" stop-color="#121218" />
+    </linearGradient>
+    <linearGradient id="resin" x2=".12" y2="1">
+      <stop stop-color="#ffce72" />
+      <stop offset=".22" stop-color="#ff9221" />
+      <stop offset=".7" stop-color="#f05005" />
+      <stop offset="1" stop-color="#b32b04" />
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#ff7a0e" stop-opacity=".85" />
+      <stop offset="1" stop-color="#ff5100" stop-opacity="0" />
+    </radialGradient>
+    <g id="bolt">
+      <circle r="2.85" cy=".6" fill="#ffd275" />
+      <circle r="2.7" fill="#732405" />
+      <circle r="1.4" fill="#160b08" />
+    </g>
+    <g id="pinch">
+      <path d="M-25 16 -19-5-7-10 23 0 25 8 18 12 1 11-14 19Z" fill="#0c070a" />
+      <path d="M-25 10 -19-11-7-16 23-6 25 2 18 6 1 5-14 13Z" fill="url(#resin)" />
+      <path d="m-25 10 6-21 12-5 30 10L0-6-10-9Z" fill="#ffb135" />
+      <path d="m-25 10 15-19 10 3-9 10-5 9Z" fill="#ff6a09" />
+      <path d="M0-6 19 1 25 2 18 6 1 5-14 13Z" fill="#ba3200" />
+      <path d="M-23 4 -19-11-7-16 16-9" fill="none" stroke="#ffe0a6" />
+      <use href="#bolt" x="-4" y="-3" />
+    </g>
+    <g id="sloper">
+      <path d="M-28 3C-28-14 12-17 20-9S22 18 6 23Q-32 31-28 3" fill="#0a0608" />
+      <path d="M-28-3C-28-20 12-23 20-15S22 12 6 17Q-32 25-28-3" fill="url(#resin)" />
+      <path d="M-26-5Q-12-24 15-16C-4-10-2 2-26-5" fill="#ffbc51" />
+      <path d="M-24-9Q-14-20 11-18" fill="none" stroke="#ffe8b1" stroke-width="1.5" />
+      <path d="M22-12Q20-1 6 7Q-2 12-20 13Q-5 23 12 14Q26 5 22-12" fill="#a22805" opacity=".8" />
+      <use href="#bolt" x="8" y="-4" />
+    </g>
+    <g id="hold">
+      <path d="M-23 13Q-40 9-27-4Q-3-21 25-7Q36 0 18 13Q4 24-23 13" fill="#090508" opacity=".8" />
+      <path d="M-28-3Q-7-21 25-9Q34-4 24 6Q14 15 5 10Q-3 6-20 9Q-36 11-28-3" fill="#821807" />
+      <path d="M-28-4Q-7-23 25-10Q34-6 24 3Q14 11 5 7Q-3 4-20 7Q-36 8-28-4" fill="url(#resin)" />
+      <path d="M-27-4Q-10-19 20-11Q-9-16-27-4" fill="#fff3ba" />
+      <path d="M-25 5Q-10-5 5 1Q18 7 28-5Q22 10 5 6Q-8 3-25 5" fill="#ac2904" opacity=".6" />
+      <use href="#bolt" y="-6" />
+    </g>
+    <path id="line" d="M15 231 61 190 161 161 242 174 309 119 274 64 357 33l19-56" />
+  </defs>
+
+  <rect width="400" height="212" fill="url(#slab)" />
+  <path d="M128 0 18 48 0 164V0ZM152 212 225 89 184 0h25l86 59-21 153Z" fill="#29262a" />
+  <path d="m225 89 70-30-86-59h-25zm33 123 34-150 97 150z" fill="#15151a" />
+  <path d="m208 0 87 59 85-59zm192 74-105-15 49 99 56-3z" fill="url(#volume)" />
+  <path d="m0 156 110-31 99 87H0Zm400-61-56 63-71 54h127" fill="url(#volume)" />
+  <path d="m0 187 110-62-49 87H0Zm152 25 73-123-104 49" fill="#17161a" />
+  <rect width="400" height="212" fill="url(#bolts)" />
+  <path d="m0 155 110-30 98 87m-83-76 100-47-41-89m41 89 70-30L209 0m86 59 82-59m-33 158 56-63" stroke="#ffffff1c" fill="none" />
+  <use href="#line" fill="none" stroke="#ffa244" stroke-width="1.5" stroke-dasharray="2 5" opacity=".42" />
+  <g class="route" fill="none" stroke-linejoin="round">
+    <use href="#line" stroke="#ff5900" opacity=".3" stroke-width="6" />
+    <use href="#line" stroke="#ffe896" stroke-width="1.75" />
+  </g>
+  {holds.map(([x, y, angle, scale, shape], i) => (
+    <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
+      <circle class="halo" r="52" fill="url(#lamp)" style={`--step:${i}`} />
+      <use href={`#${shape}`} />
+    </g>
+  ))}
+  <image href={logo} x="26" y="76" width="190" height="34" />
+</svg>
+
+<style>
+  .route { clip-path: inset(100% 0 0); }
+  .halo { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .route { transition: clip-path 250ms ease; }
+    .halo { transition: opacity 200ms; }
+    :global(.project[data-active]) .route {
+      clip-path: inset(0);
+      transition: clip-path 600ms linear;
+    }
+    :global(.project[data-active]) .halo {
+      opacity: .8;
+      transition-delay: calc(var(--step) * 90ms);
+    }
+  }
+</style>

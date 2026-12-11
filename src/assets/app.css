@@ -70,6 +70,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    /* Stop any transition that began before the preference changed. */
+    *, ::before, ::after { transition-property: none; }
     a, button { transition: none; }
   }
 

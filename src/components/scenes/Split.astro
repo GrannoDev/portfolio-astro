@@ -1,0 +1,85 @@
+---
+interface Props { logo: string }
+const {logo} = Astro.props;
+
+// Points on the two rims of the tilted ring, measured clockwise from the right.
+const rim = (angle: number, radius: number, depth = 0) => {
+  const rad = angle * Math.PI / 180;
+  return [Math.cos(rad) * radius, Math.sin(rad) * radius * .55 + depth].map((n) => n.toFixed(2)).join(' ');
+};
+const slice = (a: number, b: number) =>
+  `M${rim(a, 126)}A126 69.3 0 0 1 ${rim(b, 126)}L${rim(b, 64)}A64 35.2 0 0 0 ${rim(a, 64)}Z`;
+
+const cut = (angle: number) =>
+  `M${rim(angle, 126)}L${rim(angle, 64)}v17L${rim(angle, 126, 17)}Z`;
+
+const parts = [
+  {from: -89, to: -1, light: '#d3ceff', dark: '#423878', offset: 'translate(13px, -12px)'},
+  {from: 181, to: 269, light: '#a7acff', dark: '#4247bb', offset: 'translate(-13px, -9px)'},
+  {from: 1, to: 115, light: '#a4a8ff', dark: '#39369a', offset: 'translate(10px, 9px)'},
+  {from: 117, to: 179, light: '#7065dc', dark: '#2c1f62', offset: 'translate(-14px, 7px)'},
+];
+---
+<svg viewBox="0 0 400 212">
+  <defs>
+    <radialGradient id="indigo">
+      <stop stop-color="#484593" />
+      <stop offset="1" stop-color="#100e20" />
+    </radialGradient>
+    <linearGradient id="machined">
+      <stop stop-color="#0e0a1c" />
+      <stop offset=".18" stop-color="#5047cb" />
+      <stop offset=".32" stop-color="#171452" />
+      <stop offset=".68" stop-color="#848aff" />
+      <stop offset=".9" stop-color="#2a2068" />
+      <stop offset="1" stop-color="#14102c" />
+    </linearGradient>
+    <pattern id="graph" width="56" height="31" patternUnits="userSpaceOnUse">
+      <path d="M0 0 56 31M0 31 56 0" fill="none" stroke="#adadff" stroke-width=".6" opacity=".17" />
+    </pattern>
+    {parts.map(({light,dark}, i) => (
+      <linearGradient id={`face-${i}`} x2="1" y2=".6">
+        <stop stop-color={dark} />
+        <stop offset=".62" stop-color={light} />
+        <stop offset="1" stop-color={dark} />
+      </linearGradient>
+    ))}
+  </defs>
+  <rect width="400" height="212" fill="url(#indigo)" />
+  <rect width="400" height="212" fill="url(#graph)" />
+  <g transform="translate(200 95)">
+    <g fill="none" stroke="#a49fff" transform="translate(0 14) scale(1 .55)">
+      <circle r="166" opacity=".25" />
+      <circle r="172" opacity=".55" stroke-dasharray="1 5" stroke-width="4" />
+      <circle class="scale" r="166" stroke-dasharray="72 450" stroke-width="3" />
+    </g>
+    <ellipse rx="126" ry="70" cy="24" fill="#060510" opacity=".7" />
+    {parts.map(({from,to,offset},i) => (
+      <g class="slice" style={`--spread:${offset}`}>
+        <path d={cut(from)} fill="#231c54" />
+        <path d={cut(to)} fill="#342e79" />
+        {from > 180 || from < 0 ? (
+          <path d={`M${rim(from,64)}A64 35.2 0 0 1 ${rim(to,64)}v17A64 35.2 0 0 0 ${rim(from,64,17)}Z`} fill="#171443" />
+        ) : (
+          <path d={`M${rim(from,126)}A126 69.3 0 0 1 ${rim(to,126)}v17A126 69.3 0 0 0 ${rim(from,126,17)}Z`} fill="url(#machined)" />
+        )}
+        <path d={slice(from,to)} fill={`url(#face-${i})`} stroke="#d7cdff" stroke-opacity=".75" />
+        <path d={`M${rim(from+2,121)}A121 66.55 0 0 1 ${rim(to-2,121)}`} fill="none" stroke="white" opacity=".5" stroke-dasharray="1 3" stroke-width="3" />
+      </g>
+    ))}
+    <image class="emblem" href={logo} x="-40" y="-50" width="80" height="80" />
+  </g>
+</svg>
+
+<style>
+  .emblem { filter: drop-shadow(0 4px 6px #100a44aa); }
+  .scale { transform: rotate(12deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scale, .slice, .emblem {
+      transition: transform 600ms var(--ease-out);
+    }
+    :global(.project[data-active]) .scale { transform: rotate(72deg); }
+    :global(.project[data-active]) .slice { transform: var(--spread); }
+    :global(.project[data-active]) .emblem { transform: translateY(-10px); }
+  }
+</style>

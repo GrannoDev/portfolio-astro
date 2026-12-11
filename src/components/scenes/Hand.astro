@@ -1,0 +1,95 @@
+---
+interface Props { logo: string }
+const {logo} = Astro.props;
+---
+<svg viewBox="0 0 400 212">
+  <defs>
+    <radialGradient id="velvet" cy=".2" r=".9">
+      <stop stop-color="#6f2523" />
+      <stop offset=".75" stop-color="#250f15" />
+      <stop offset="1" stop-color="#120c11" />
+    </radialGradient>
+    <linearGradient id="paper" x2=".95" y2=".6">
+      <stop stop-color="#fff5da" />
+      <stop offset=".65" stop-color="#e6c997" />
+      <stop offset="1" stop-color="#f8eaca" />
+    </linearGradient>
+    <pattern id="back" width="12" height="14" patternUnits="userSpaceOnUse">
+      <rect width="12" height="14" fill="#250e15" />
+      <path d="M6 0 12 7 6 14 0 7Z" stroke="#ad6843" stroke-width=".8" fill="#501b20" />
+      <circle cx="6" cy="7" r="1.25" fill="#fcbd6b" />
+    </pattern>
+    <g id="card">
+      <rect x="-52" y="-75" width="104" height="150" rx="8" fill="url(#paper)" stroke="#ffedba" />
+      <rect x="-47" y="-70" width="94" height="140" rx="5" fill="none" stroke="#a36d31" />
+    </g>
+    <g id="reverse">
+      <use href="#card" />
+      <rect x="-48" y="-71" width="96" height="142" rx="5" fill="url(#back)" />
+      <rect x="-43" y="-66" width="86" height="132" rx="4" fill="none" stroke="#ecae59" />
+    </g>
+    <g id="ace">
+      <path fill-rule="evenodd" d="M-7 0v-1l2-1 4-12H1L6-1l1 0v1H1v-1l2-1-1-3h-5l-1 3 2 1v1Zm5-6H2L0-12Z" />
+    </g>
+    <path id="heart" d="M0 6C-16-5-3-10 0-4 3-10 16-5 0 6" />
+    <path id="diamond" d="M0-8 6 0 0 8-6 0Z" />
+    <g id="corner" fill="#2c1b19">
+      <use href="#ace" x="-37" y="-51" />
+      <path transform="translate(-37 -40)" d="M0-7C-3-4-7-2-7 1Q-7 6-1 3L-2 7H2L1 3Q7 6 7 1C7-2 3-4 0-7Z" />
+      <path d="M-26-63H31l10 10v23M-24-60H28l10 10v22" stroke="#ae762e" stroke-width=".7" fill="none" />
+      <path d="m34-63 7 7v-7zM0-54l3 5-3 5-3-5Z" fill="#ae762e" />
+    </g>
+  </defs>
+
+  <rect width="400" height="212" fill="url(#velvet)" />
+  <g stroke="#edaf62" stroke-opacity=".35" fill="none">
+    <circle cx="200" cy="255" r="220" stroke-dasharray="1 6" stroke-width="4" />
+    <circle cx="200" cy="255" r="227" />
+    <circle cx="200" cy="255" r="233" stroke-dasharray="50 12" />
+  </g>
+  <g transform="translate(200 118)">
+    <g class="back west"><use href="#reverse" /></g>
+    <g class="back east"><use href="#reverse" /></g>
+    <g class="suit west" fill="#bb251c">
+      <use href="#card" />
+      <use href="#ace" x="-37" y="-51" />
+      <use href="#heart" x="-37" y="-40" />
+      <use href="#heart" transform="scale(4.5)" />
+    </g>
+    <g class="suit east" fill="#bb251c">
+      <use href="#card" />
+      <use href="#ace" x="37" y="-51" />
+      <use href="#diamond" x="37" y="-39" />
+      <use href="#diamond" transform="scale(4.5)" />
+    </g>
+    <g class="spade">
+      <use href="#card" />
+      <use href="#corner" />
+      <use href="#corner" transform="rotate(180)" />
+      <image href={logo} x="-35" y="-39" width="70" height="78" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .back, .suit, .spade {
+    filter: drop-shadow(0 6px 6px #160508a6);
+    transform-origin: 0 130px;
+  }
+  .west { --side: -1; }
+  .east { --side: 1; }
+  .back { transform: rotate(calc(var(--side) * 28deg)); }
+  .suit { transform: rotate(calc(var(--side) * 14deg)); }
+  .spade { transform: translateY(-6px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .back, .suit, .spade {
+      transition: transform 500ms var(--ease-out);
+    }
+    :global(.project[data-active]) {
+      .back { transform: rotate(calc(var(--side) * 46deg)); }
+      .suit { transform: rotate(calc(var(--side) * 24deg)) translateY(-10px); }
+      .spade { transform: translateY(-22px); transition-delay: 50ms; }
+    }
+  }
+</style>

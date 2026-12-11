@@ -1,0 +1,92 @@
+---
+interface Props { logo: string }
+const {logo} = Astro.props;
+
+const pines = [1.32, .78, 1, .61, .8, .67, .42, .55, .35, .29, .41, .32, .22, .26, .19, .13];
+---
+<svg viewBox="0 0 400 212">
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1">
+      <stop stop-color="#113038" />
+      <stop offset=".46" stop-color="#779583" />
+      <stop offset=".83" stop-color="#ffbf71" />
+      <stop offset="1" stop-color="#ffe4a5" />
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#cb9661" />
+      <stop offset=".2" stop-color="#697861" />
+      <stop offset=".55" stop-color="#204749" />
+      <stop offset="1" stop-color="#091f26" />
+    </linearGradient>
+    <radialGradient id="sundown">
+      <stop stop-color="#fff5bf" />
+      <stop offset=".5" stop-color="#ffc16a" stop-opacity=".8" />
+      <stop offset="1" stop-color="#ffba7c" stop-opacity="0" />
+    </radialGradient>
+    <path id="pine" d="M0-83-4-66-2-67-9-56-4-58-12-47-5-49-14-38-8-40-18-29-8-31-19-20-10-22-21-9-2-14-1 0H2L2-13 18-8 12-15 21-14 8-27 17-25 7-37 14-35 5-49 10-46 4-58 8-57 2-68 4-66Z" />
+    <g id="forest">
+      {pines.map((s, i) => <use href="#pine" transform={`translate(${i * 10} 0) scale(${s})`} />)}
+      <path d="M0-33Q51-5 161-2L165 0H0Z" />
+    </g>
+    <g id="shore">
+      <use href="#forest" />
+      <use href="#forest" transform="translate(400) scale(-.84 .74)" />
+    </g>
+    <path id="gull" d="M-9-4Q-4-5 0 0 3-6 10-6 3-4 0 3-3-3-9-4" />
+  </defs>
+
+  <rect width="400" height="132" fill="url(#evening)" />
+  <ellipse cx="198" cy="127" rx="157" ry="118" fill="url(#sundown)" />
+  <path d="M0 74q60-21 118 16t102 17q49 18 105-35t75 15v43H0Z" fill="#394c46" opacity=".44" />
+  <path d="M0 68Q60 90 107 110T225 121Q270 96 320 91T400 61V130H0Z" fill="#344c45" opacity=".66" />
+  <use href="#shore" transform="translate(46 126) scale(.8 .65)" fill="#284541" />
+  <g class="birds" fill="#14292b">
+    <use href="#gull" x="290" y="52" />
+    <use href="#gull" transform="translate(315 44) scale(.65)" />
+    <use href="#gull" transform="translate(309 63) scale(.48)" />
+  </g>
+  <rect y="127" width="400" height="85" fill="url(#water)" />
+  <ellipse cx="199" cy="128" rx="88" ry="71" fill="url(#sundown)" opacity=".8" />
+  <use href="#shore" y="129" fill="#0b2628" />
+  <use href="#shore" transform="translate(0 129) scale(1 -.69)" fill="#0b2528" opacity=".77" />
+  <path stroke="#08272b" stroke-width="2" opacity=".65" d="M0 135h96m210 2h94M5 148h56m252 0h80M30 170h94m196 8h80M119 146h34m127-5h23M86 154h67M210 186h34" />
+  <path stroke="#e9b86a" opacity=".66" d="M28 144h38m-4-6h49m-9 22h28m181-8h30m-55-20h76M78 181h26m193 4h26m-68-12h25" />
+  <path class="shimmer" stroke="#fff4b1" stroke-linecap="round" d="M141 130h109m-86 3h49m-28 3h42m-54 4h32m8 3h18m-51 1h16m-11 3h34m-21 4h27m-55 2h28m-7 6h20m-38 5h20m15 4h12m-27 8h12" />
+  <g transform="translate(276 166)">
+    <ellipse rx="25" ry="4" fill="none" stroke="#fdd790" opacity=".6" />
+    <ellipse class="ripple" rx="12" ry="2.4" fill="none" stroke="#fff7ac" />
+    <g class="float">
+      <path d="M-4-13Q18-51 68-76T160-155" stroke="#fff4cb" stroke-width=".7" opacity=".7" fill="none" />
+      <g transform="rotate(-15)">
+        <path stroke="#100f12" stroke-width="2" d="M0-17V1" />
+        <path stroke="#ff4f2e" stroke-width="2" d="M0-21v7" />
+        <circle cy="-4" r="6" fill="#ffecc7" />
+        <path d="M-6-4a6 6 0 0 1 12 0Z" fill="#ff4529" />
+      </g>
+    </g>
+    <path stroke="#ffd99d" d="M-9 1H9" />
+  </g>
+  <image class="badge" href={logo} x="152" y="27" width="96" height="96" />
+</svg>
+
+<style>
+  .badge { filter: drop-shadow(0 4px 5px #0e190b66); }
+  @media (prefers-reduced-motion: no-preference) {
+    .badge, .birds, .shimmer { transition: transform 1.2s cubic-bezier(.16, 1, .3, 1); }
+    :global(.project[data-active]) {
+      .birds { transform: translate(-32px, -14px); }
+      .badge { transform: translateY(-9px); }
+      .shimmer { transform: translateX(6px); }
+    }
+    .float { animation: bite 1.2s ease forwards paused; }
+    .ripple { animation: ripple 1.2s ease forwards paused; }
+    @keyframes bite {
+      18%, 42% { transform: translateY(4px) rotate(12deg); }
+      30%, 64% { transform: translateY(-2px) rotate(-6deg); }
+    }
+    @keyframes ripple {
+      from { transform: scale(.95); }
+      to { transform: scale(3.2); opacity: 0; }
+    }
+  }
+</style>

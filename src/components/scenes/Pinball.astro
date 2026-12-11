@@ -1,0 +1,131 @@
+---
+interface Props { logo: string }
+const {logo} = Astro.props;
+---
+<svg viewBox="0 0 400 212">
+  <defs>
+    <linearGradient id="chrome" x2=".28" y2="1">
+      <stop stop-color="#8994b7" />
+      <stop offset=".18" stop-color="#fff5ec" />
+      <stop offset=".46" stop-color="#615563" />
+      <stop offset=".5" stop-color="#110b19" />
+      <stop offset=".8" stop-color="#726a82" />
+      <stop offset="1" stop-color="#fc967d" />
+    </linearGradient>
+    <radialGradient id="steel" cx=".35" cy=".2" r=".82">
+      <stop stop-color="#fff" />
+      <stop offset=".26" stop-color="#dadde8" />
+      <stop offset=".46" stop-color="#72697a" />
+      <stop offset=".53" stop-color="#1b1220" />
+      <stop offset=".72" stop-color="#100711" />
+      <stop offset=".94" stop-color="#ff7960" />
+      <stop offset="1" stop-color="#d0a6a4" />
+    </radialGradient>
+    <radialGradient id="bulb">
+      <stop stop-color="#fff7c0" />
+      <stop offset=".35" stop-color="#ffa44d" stop-opacity=".85" />
+      <stop offset=".55" stop-color="#ff2104" stop-opacity=".6" />
+      <stop offset="1" stop-color="#ff1407" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="felt">
+      <stop stop-color="#691327" />
+      <stop offset="1" stop-color="#160b18" />
+    </radialGradient>
+    <g id="bumper">
+      <circle r="49" fill="url(#bulb)" />
+      <circle r="28" fill="#39101d" stroke="url(#chrome)" stroke-width="4" />
+      <circle r="23" fill="none" stroke="#ff422e" stroke-width="6" />
+      <circle r="22" fill="none" stroke="#ffd19e" stroke-width="2" />
+      <circle r="15" fill="url(#felt)" stroke="#ff973e" stroke-width="2.5" stroke-dasharray="2 3" />
+      <path d="M0-12 3-3 11 0 3 3 0 12-3 3-11 0-3-3Z" fill="#ffc76c" />
+    </g>
+    <g id="flipper">
+      <path d="M4-12 83 22a9 9 0 0 1-7 17L-5 12A13 13 0 1 1 4-12" fill="#980e14" stroke="#130711" stroke-width="5" />
+      <path d="M4-12 83 22a8 8 0 0 1-6 15L-5 12A13 13 0 1 1 4-12" fill="#ff4329" stroke="#ff9271" stroke-width="1.5" />
+      <path d="M3-8 81 25a5 5 0 0 1-4 9L-4 9A9 9 0 1 1 3-8" fill="#fff3c9" />
+      <circle r="6" fill="url(#steel)" />
+    </g>
+    <g id="rail">
+      <path d="M15-8V92Q15 149 64 174L168 227" stroke="url(#chrome)" stroke-width="18" />
+      <path d="M15-8V92Q15 149 64 174L168 227" stroke="#2b0d1e" stroke-width="11" />
+      <path d="M15-8V92Q15 149 64 174L168 227" stroke="#ff4431" stroke-width="6" />
+      <path d="M14-8V92Q14 149 63 174L167 227" stroke="#ffe0a6" stroke-width="2" />
+      <path d="M39 10v83q0 32 30 47l56 32" stroke="#ee764e" stroke-dasharray=".1 11" stroke-linecap="round" stroke-width="4" />
+      <path d="m52 153 94 48-5-8-83-39 24 6" fill="#e3331c" />
+      <path d="M61 113 124 147 67 135Z" fill="#601225" stroke="#ff5631" stroke-width="2" />
+      <path d="M112-10 146 16 111 2 139 33" stroke="#f55c32" stroke-width="2" />
+      <path d="M113 97 120 86 133 90M119 107 126 96 139 100M125 117 132 106 145 110" stroke="#f77943" stroke-width="3" />
+      <use href="#bumper" x="84" y="61" />
+    </g>
+  </defs>
+
+  <rect width="400" height="212" fill="url(#felt)" />
+  <g fill="none">
+    <path d="M133 0a88 88 0 1 0 134 0M141 0a83 83 0 1 0 118 0" stroke="#ff352e" stroke-opacity=".4" />
+    <path d="M200 119v93m-56-103 61 66 51-65-56 91z" fill="#d8252229" stroke="#ff452b" stroke-opacity=".4" />
+    <use href="#rail" />
+    <use href="#rail" transform="translate(400) scale(-1 1)" />
+  </g>
+  <g transform="translate(200 66)">
+    <circle r="65" fill="url(#bulb)" />
+    <circle r="50" fill="#310911" stroke="url(#chrome)" stroke-width="4" />
+    <circle r="45" fill="#130d17" stroke="#ff6c11" stroke-width="5" />
+    <circle r="45" fill="none" stroke="#fffda9" stroke-width="2" />
+    <circle r="39" fill="none" stroke="#e04631" stroke-width="2" stroke-dasharray="2 4" />
+    <image href={logo} x="-27" y="-30" width="54" height="60" />
+  </g>
+  <circle class="flash middle" r="85" cx="200" cy="66" />
+  <circle class="flash left" r="58" cx="84" cy="61" />
+  <circle class="flash right" r="58" cx="316" cy="61" />
+  <g transform="translate(95 158)"><use class="bat left" href="#flipper" /></g>
+  <g transform="translate(305 158) scale(-1 1)"><use class="bat right" href="#flipper" /></g>
+  <g class="ball">
+    <circle r="13" cy="3" fill="#0009" />
+    <circle r="12" fill="url(#steel)" stroke="#ff9982" stroke-width=".6" />
+    <circle r="2.5" cx="-4" cy="-7" fill="#fff" />
+  </g>
+</svg>
+
+<style>
+  .ball { transform: translate(146px, 154px); }
+  .flash { fill: url(#bulb); opacity: 0; }
+
+  /* Two volleys. The ball meets the middle bumper after each flipper,
+     then the side lamp flashes as the ball rebounds across the table. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ball { animation: volley 1.2s linear forwards paused; }
+    .bat { animation: flip 600ms var(--ease-out) forwards paused; }
+    .bat.right { animation-delay: 600ms; }
+    .flash { animation: flash 250ms ease forwards paused; }
+    .flash.middle { animation: centre 600ms 2 ease forwards paused; }
+    .flash.left { animation-delay: 200ms; }
+    .flash.right { animation-delay: 800ms; }
+
+    @keyframes volley {
+      0%, 100% { transform: translate(146px, 154px); }
+      9% { transform: translate(153px, 110px); }
+      18% { transform: translate(98px, 100px); }
+      34% { transform: translate(176px, 132px); }
+      50% { transform: translate(254px, 154px); }
+      59% { transform: translate(247px, 110px); }
+      68% { transform: translate(302px, 100px); }
+      84% { transform: translate(224px, 132px); }
+    }
+
+    @keyframes flip {
+      0% { transform: rotate(0deg); animation-timing-function: linear; }
+      18% { transform: rotate(-35deg); }
+      60%, 100% { transform: rotate(0deg); }
+    }
+
+    @keyframes centre {
+      0%, 16%, 60%, 100% { opacity: 0; }
+      24% { opacity: .8; }
+    }
+
+    @keyframes flash {
+      20% { opacity: .8; }
+      100% { opacity: 0; }
+    }
+  }
+</style>
