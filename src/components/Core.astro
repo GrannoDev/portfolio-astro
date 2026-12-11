@@ -35,7 +35,7 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     </defs>
 
     <circle r="248" fill="#100909" fill-opacity=".92" stroke="none" />
-    <circle r="344" fill="url(#aura)" stroke="none" />
+    <circle class="aura" r="344" fill="url(#aura)" stroke="none" />
     <!-- Circuit traces run past the outer scale, fading into the page grid. -->
     <g class="traces" stroke-width=".8">
       <path d="M170-166l64-64h93l30-30h120M194-133l68-68h111l30-30h102M223-50l45-45h184M235 43h93l48-48h93M218 88l91 91h186M198 134l68 68h138M155 181l70 70h113" />
@@ -59,21 +59,29 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     <circle r="251" stroke-width=".7" opacity=".52" pathLength="360" stroke-dasharray="14 3 41 12 6 14" transform="rotate(9)" />
     <circle r="241" stroke-width="8" pathLength="1440" stroke-dasharray=".9 3.1" opacity=".68" />
     <circle r="235" opacity=".38" />
-    <circle r="225" stroke="#ffc169" stroke-width="2" pathLength="360" stroke-dasharray="24 3 4 5 54 30" transform="rotate(-20)" />
-    <circle r="220" stroke="#fbab55" stroke-width=".7" pathLength="360" stroke-dasharray="60 10 5 3 4 8" />
+    <g class="bezel">
+      <circle r="225" stroke="#ffc169" stroke-width="2" pathLength="360" stroke-dasharray="24 3 4 5 54 30" transform="rotate(-20)" />
+      <circle r="220" stroke="#fbab55" stroke-width=".7" pathLength="360" stroke-dasharray="60 10 5 3 4 8" />
+      <g class="tracker">
+        <path d="M-21-224Q0-226 21-224" stroke="#fff4b1" stroke-width="3" />
+        <path d="M-6-232H6L0-226Z" stroke="none" fill="#ffce74" />
+      </g>
+    </g>
     {angles(12).map((angle) => (
       <g transform={`rotate(${angle})`}>
         <path d="M0-246v12" stroke="#ffc671" stroke-width="1.5" />
         <path d="M-4-254H4L0-249Z" fill="#ff3926" stroke="none" />
       </g>
     ))}
-    <g class="dial">
-      <circle r="210" stroke-width="10" opacity=".18" pathLength="360" stroke-dasharray="32 2 7 11 23 15" />
-      <circle r="210" stroke-width="10" pathLength="360" stroke-dasharray=".65 .85" opacity=".75" />
-      <circle r="200" stroke-width="1" pathLength="360" stroke-dasharray="56 11 1 4" />
-      <use href="#race" stroke="#ff1910" filter="url(#light)" />
-      <use href="#race" stroke="url(#plasma)" />
-      <circle r="185" opacity=".7" pathLength="360" stroke-dasharray="30 14 29 6 5 6" />
+    <g class="rotor">
+      <g class="dial">
+        <circle r="210" stroke-width="10" opacity=".18" pathLength="360" stroke-dasharray="32 2 7 11 23 15" />
+        <circle r="210" stroke-width="10" pathLength="360" stroke-dasharray=".65 .85" opacity=".75" />
+        <circle r="200" stroke-width="1" pathLength="360" stroke-dasharray="56 11 1 4" />
+        <use href="#race" stroke="#ff1910" filter="url(#light)" />
+        <use href="#race" stroke="url(#plasma)" />
+        <circle r="185" opacity=".7" pathLength="360" stroke-dasharray="30 14 29 6 5 6" />
+      </g>
     </g>
 
     {angles(3).map((angle) => (
@@ -99,7 +107,7 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     </g>
 
     <!-- Light, rim and inset of the triangular centre. -->
-    <use href="#triangle" stroke="#ff1600" stroke-width="28" filter="url(#bloom)" />
+    <use class="glow" href="#triangle" stroke="#ff1600" stroke-width="28" filter="url(#bloom)" />
     <use href="#triangle" stroke="#ff2400" stroke-width="17" filter="url(#light)" />
     <use href="#triangle" stroke="url(#alloy)" stroke-width="10" fill="#480600" />
     <use href="#triangle" stroke="#fff4c0" stroke-width="3" />
@@ -118,6 +126,25 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     ))}
   </svg>
 </div>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const bezel = hero.querySelector<SVGGElement>('.bezel')!;
+  const followPointer = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  // Use the entire hero so the outer scale also responds when visitors reach for a link.
+  hero.addEventListener('pointermove', (event) => {
+    if (!followPointer.matches) return;
+    const turn = (event.clientX / window.innerWidth - .5) * 90;
+    bezel.style.transform = `rotate(${turn}deg)`;
+  });
+
+  function reset() {
+    bezel.style.removeProperty('transform');
+  }
+  hero.addEventListener('pointerleave', reset);
+  followPointer.addEventListener('change', reset);
+</script>
 
 <style>
   .core {
@@ -170,8 +197,46 @@ const angles = (count: number) => Array.from({length: count}, (_, i) => (360 * i
     .dial {
       animation: calibrate 2s cubic-bezier(.16, 1, .3, 1);
     }
+
+    .bezel {
+      transition: transform 500ms var(--ease-out);
+    }
+
+    .tracker {
+      animation: lock 1.2s var(--ease-out);
+    }
+
+    .aura, .glow {
+      animation: ignite 1.2s ease both;
+    }
+
     @keyframes calibrate {
-      from { transform: rotate(-60deg); }
+      from { transform: rotate(-60deg); opacity: .35; }
+    }
+
+    @keyframes lock {
+      from { transform: rotate(100deg); }
+    }
+
+    @keyframes ignite {
+      0% { opacity: .1; }
+      45% { opacity: 1; }
+      65% { opacity: .64; }
+      100% { opacity: 1; }
+    }
+
+    @supports (animation-timeline: view()) {
+      .core { view-timeline-name: --core; }
+
+      .rotor {
+        animation: turn linear both;
+        animation-timeline: --core;
+        animation-range: exit 0% exit 100%;
+      }
+
+      @keyframes turn {
+        to { transform: rotate(35deg); }
+      }
     }
   }
 </style>

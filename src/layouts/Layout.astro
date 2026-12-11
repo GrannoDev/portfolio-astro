@@ -184,7 +184,7 @@ const schema = {
           <a href="#releases">Experience</a>
           <a href="#about">About</a>
         </nav>
-        <a href="#contact" class="action contact">Contact <Arrow /></a>
+        <a href="#contact" class="action contact">Contact <span><Arrow /></span></a>
       </div>
     </header>
 
@@ -270,33 +270,36 @@ const schema = {
     color: white;
   }
 
-  nav a:first-child::after {
+  nav a::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 2px;
     background: var(--color-red);
+    opacity: 0;
+    transform: scaleX(.35);
   }
 
-  .contact {
-    position: relative;
-    padding: .62rem 1.25rem;
-    gap: .85rem;
-    background: var(--color-red);
-    font-size: .94rem;
+  nav a:first-child::after, nav a:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
   }
 
-  .contact::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: 1px;
-    clip-path: inherit;
-    background-color: var(--color-ground);
-  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a::after {
+      transition: opacity 160ms ease, transform 200ms var(--ease-out);
+    }
 
-  .contact:hover::before {
-    background: #511313;
+    @media (width < 48rem) {
+      nav.open {
+        transform-origin: 95% top;
+        transition: opacity 160ms, transform 200ms var(--ease-out);
+        @starting-style {
+          opacity: 0;
+          transform: translateY(-6px) scale(.98);
+        }
+      }
+    }
   }
 
   @media (width < 48rem) {
@@ -322,7 +325,7 @@ const schema = {
       display: block;
     }
 
-    nav a:first-child::after {
+    nav a::after {
       display: none;
     }
 

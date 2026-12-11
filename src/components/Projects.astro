@@ -1,5 +1,6 @@
 ---
 import {Image} from 'astro:assets';
+import Technologies from './Technologies.astro';
 import Arrow from './Arrow.astro';
 import {projects as defaultProjects, type Project} from '../data/projects';
 
@@ -16,7 +17,7 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
   <section id="projects" aria-labelledby="projects-title" class="section page-shell">
     <div id="side" class="mb-8 flex flex-wrap items-center justify-between gap-5">
       <h2 class="section-title" id="projects-title">Selected projects</h2>
-      {kinds.size > 1 && <div role="group" aria-label="Filter projects" class="flex gap-7" hidden>
+      {kinds.size > 1 && <div role="group" aria-label="Filter projects" class="filters" hidden>
         {Object.entries(filters).map(([kind, label]) => (
           <button type="button" data-filter={kind} aria-pressed={kind === 'all'}>{label}</button>
         ))}
@@ -33,12 +34,14 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
                 ))}
               </svg>
               <Image src={project.logo} alt="" width={420} class="relative h-auto max-h-20 w-auto max-w-[59%] object-contain" />
-              <span class="absolute top-5 right-5"><Arrow /></span>
+              <span class="launch absolute top-4 right-4"><Arrow /></span>
             </div>
             <div class="p-6">
               <h3 class="text-xl font-semibold tracking-tight">{project.title}</h3>
               {project.description && <p class="mt-2 text-base/relaxed text-body">{project.description}</p>}
-              <p class="mt-5 font-mono text-xs/relaxed text-muted">{project.stack.join(' · ')}</p>
+            </div>
+            <div class="stack">
+              <Technologies items={project.stack} />
             </div>
           </a>
         </li>
@@ -55,6 +58,7 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
     group.hidden = false;
     buttons.forEach((button) => {
       button.addEventListener('click', () => {
+        if (button.getAttribute('aria-pressed') === 'true') return;
         const filter = button.dataset.filter;
         buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
         cards.forEach((card) => {
@@ -66,19 +70,61 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
 </script>
 
 <style>
+  .filters {
+    display: flex;
+    padding: 4px;
+    background: #101012;
+    border: 1px solid var(--color-rule);
+    border-radius: 2rem;
+    box-shadow: inset 0 2px 6px #0008;
+  }
+
   button {
-    border-bottom: 2px solid transparent;
-    padding-block: .6rem;
-    color: var(--color-muted);
+    position: relative;
+    isolation: isolate;
+    border-radius: inherit;
+    padding: .5rem 1.15rem;
+    color: var(--color-body);
+    font-size: .94rem;
     font-weight: 500;
   }
 
-  button:hover, button[aria-pressed='true'] {
-    color: white;
+  button::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(#382d23, #211911);
+    border: 1px solid #6a4b2b;
+    box-shadow: inset 0 1px #ffdb9c22;
+    opacity: 0;
   }
 
-  button[aria-pressed='true'] {
-    border-color: var(--color-red);
+  button:hover, button[aria-pressed='true'] {
+    color: var(--color-gold);
+  }
+
+  button[aria-pressed='true']::before {
+    opacity: 1;
+  }
+
+  .stack {
+    margin: auto 1.5rem 0;
+    padding: 1.25rem 0 1.5rem;
+    border-top: 1px solid var(--color-rule);
+    color: var(--color-body);
+    font-size: .8125rem;
+  }
+
+  .launch {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    aspect-ratio: 1;
+    background: #09090b66;
+    border: 1px solid #ffffff24;
+    border-radius: 50%;
   }
 
   li {
@@ -95,10 +141,11 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
   }
 
   a {
-    display: block;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     border: 1px solid var(--color-rule);
-    border-radius: 6px;
+    border-radius: 14px;
     background: #101012;
     overflow: hidden;
   }
@@ -112,6 +159,7 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
     display: grid;
     place-items: center;
     height: 11rem;
+    overflow: hidden;
     background:
       radial-gradient(ellipse at 10% 110%, color-mix(in srgb, var(--tint) 18%, transparent), transparent 70%),
       radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--tint) 12%, transparent), transparent 75%),
@@ -131,5 +179,34 @@ const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'a
 
   li:nth-child(even) .contours {
     transform: scaleX(-1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button::before {
+      transition: opacity 160ms ease, transform 200ms var(--ease-out);
+    }
+
+    button[aria-pressed='false']::before {
+      transform: scale(.95);
+    }
+
+    li {
+      transition: opacity 200ms, transform 250ms var(--ease-out);
+      @starting-style {
+        opacity: .35;
+        transform: translateY(8px);
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .preview img, .launch svg, .contours {
+        transition: transform 250ms var(--ease-out), opacity 200ms;
+      }
+
+      a:hover .preview img { transform: scale(1.045); }
+      a:hover .launch svg { transform: translate(2px, -2px); }
+      a:hover .contours { opacity: .65; transform: scale(1.12); }
+      li:nth-child(even) a:hover .contours { transform: scale(-1.12, 1.12); }
+    }
   }
 </style>
