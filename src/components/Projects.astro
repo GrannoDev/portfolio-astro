@@ -162,9 +162,6 @@ const groups = sections.map(section => ({
       #f4371599 74%, #ff4427 85%, #ff7139 93%, #ffdaa1
     );
     transform: rotate(var(--turn, 0deg));
-  }
-  .project::after,
-  .face::after {
     padding: 1.75px;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -301,38 +298,32 @@ const groups = sections.map(section => ({
     border-radius: inherit;
     border: 1px solid transparent;
     background:
-      radial-gradient(ellipse at center, #19191d99, transparent 78%),
-      linear-gradient(110deg, #3c2726, #602f20 18%, #362423 49%, #663220 77%, #412320);
+      radial-gradient(ellipse at center, #19191d99, transparent 78%) padding-box,
+      linear-gradient(110deg, #342726, #502b21 18%, #302324 49%, #542d21 77%, #392321) padding-box,
+      linear-gradient(110deg, #ca331d, #ff7138 18%, #e43c20 38%, #d43419 60%, #ff8442 77%, #dc361b) border-box;
     box-shadow:
       0 0 0 1px #08080b,
       0 2px 3px #0006,
-      0 0 10px #ff431c38,
-      0 0 22px #ff3c141a;
+      0 0 8px #ff431c24,
+      0 0 18px #ff3c1410;
     text-shadow: 0 1px 2px #0006;
   }
-  .face::before,
-  .face::after {
+  .face::before {
     content: '';
     position: absolute;
     z-index: -1;
     pointer-events: none;
     border-radius: inherit;
-  }
-  .face::after {
-    inset: -1px;
-    background: linear-gradient(110deg, #ca331d, #ff7138 18%, #e43c20 38%, #d43419 60%, #ff8442 77%, #dc361b);
-  }
-  .face::before {
     inset: 1px;
     background: linear-gradient(110deg, #ff733f30, #ffbd816b 18%, #ff733f1a 49%, #ffbd816b 77%, #ff733f30);
     mask-image: radial-gradient(circle, black 0.55px, transparent 1px);
     mask-size: 4px 4px;
     mask-position: center;
-    opacity: 0.74;
+    opacity: 0.6;
   }
-  .visit:is(:focus-visible, :active) .face::before { opacity: 1; }
+  .visit:is(:focus-visible, :active) .face::before { opacity: 0.8; }
   @media (hover: hover) and (pointer: fine) {
-    .visit:hover .face::before { opacity: 1; }
+    .visit:hover .face::before { opacity: 0.8; }
   }
   .details p {
     font: 400 14px/1.52 var(--font-sans);
@@ -505,6 +496,6 @@ const groups = sections.map(section => ({
     .project, .face, .surface { border: 1px solid CanvasText; }
     .project[aria-expanded='true'] { outline: 2px solid Highlight; }
     .close::before, .close::after { background: ButtonText; forced-color-adjust: none; }
-    .details::after, .face::before, .face::after { display: none; }
+    .details::after, .face::before { display: none; }
   }
 </style>
