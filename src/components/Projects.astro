@@ -187,6 +187,17 @@ const groups = sections.map(section => ({
     height: 100%;
     object-fit: contain;
   }
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    .icon::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      z-index: -1;
+      background: radial-gradient(closest-side, #ffae6c2b 20%, transparent);
+      opacity: 0;
+    }
+    .project:not([aria-haspopup='dialog']):hover .icon::before { opacity: 1; }
+  }
   @container (max-width:520px) {
     .rail { padding-left: 25px; margin-top: 30px; }
     section::before { left: -32px; }
@@ -464,6 +475,7 @@ const groups = sections.map(section => ({
     .face { transition: transform 155ms var(--ease-out), box-shadow 180ms ease-out; }
     .project::before,
     .project::after,
+    .icon::before,
     .face::before { transition: opacity 170ms ease-out, transform 220ms var(--ease-out); }
     .icon { transition: transform 200ms var(--ease-out); }
     .project[aria-expanded='true'] .icon { transform: scale(1.055); }
