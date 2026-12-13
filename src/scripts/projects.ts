@@ -1,4 +1,5 @@
 import {buttonLight, canTrack} from './button-light';
+import {bindSheet} from './project-sheet';
 
 interface Entry {
   container: HTMLElement;
@@ -10,9 +11,11 @@ interface Entry {
 
 interface OpenProject {
   entry: Entry;
-  mode: 'hover' | 'keyboard' | 'click';
+  mode: 'hover' | 'keyboard' | 'click' | 'sheet';
 }
 
+const sheetLayout = matchMedia('(width < 768px)');
+const sheet = document.querySelector<HTMLDialogElement>('.project-sheet')!;
 let active: OpenProject | undefined;
 let closeTimer: number | undefined;
 
@@ -47,7 +50,7 @@ function resetLight({button, face}: Entry) {
 }
 
 function position() {
-  if (!active) return;
+  if (!active || active.mode === 'sheet') return;
   const {container, button, box, panel} = active.entry;
   if (!box.offsetParent) return dismiss();
   const origin = box.offsetParent.getBoundingClientRect();
@@ -76,11 +79,23 @@ function position() {
 function dismiss() {
   clearTimeout(closeTimer);
   if (!active) return;
-  const {button, box} = active.entry;
-  resetLight(active.entry);
+  const {entry, mode} = active;
+  const {button, box} = entry;
+  resetLight(entry);
   active = undefined;
   button.setAttribute('aria-expanded', 'false');
   box.hidden = true;
+  if (mode !== 'sheet') {
+    box.classList.remove('above');
+    box.removeAttribute('style');
+    return;
+  }
+  entry.container.append(box);
+  sheet.close();
+  sheet.removeAttribute('data-closing');
+  sheet.removeAttribute('data-dragging');
+  sheet.removeAttribute('style');
+  button.focus({preventScroll: true});
 }
 
 function show(entry: Entry, mode: OpenProject['mode']) {
@@ -93,9 +108,20 @@ function show(entry: Entry, mode: OpenProject['mode']) {
   active = {entry, mode};
   entry.button.setAttribute('aria-expanded', 'true');
   entry.box.hidden = false;
+  if (mode === 'sheet') {
+    // Move the existing content so each project keeps one link and one accessible name.
+    sheet.append(entry.box);
+    sheet.setAttribute('aria-labelledby', entry.box.querySelector('h3')!.id);
+    sheet.showModal();
+  }
   entry.panel.scrollTop = 0;
   position();
 }
+
+bindSheet(sheet, dismiss);
+sheet.addEventListener('pointermove', event => {
+  if (active) illuminate(active.entry, event);
+}, {passive: true});
 
 for (const container of document.querySelectorAll<HTMLElement>('#projects .entry')) {
   const button = container.querySelector('button')!;
@@ -105,7 +131,7 @@ for (const container of document.querySelectorAll<HTMLElement>('#projects .entry
   const entry = {container, button, box, panel, face};
 
   container.addEventListener('pointerenter', event => {
-    if (event.pointerType === 'touch' || active?.entry.box.matches(':has(:focus-visible)')) return;
+    if (sheetLayout.matches || event.pointerType === 'touch' || active?.entry.box.matches(':has(:focus-visible)')) return;
     show(entry, 'hover');
   });
   container.addEventListener('pointermove', event => illuminate(entry, event), {passive: true});
@@ -118,27 +144,44 @@ for (const container of document.querySelectorAll<HTMLElement>('#projects .entry
     }
   });
   button.addEventListener('click', () => {
-    if (active?.entry === entry && active.mode === 'click') dismiss();
+    if (sheetLayout.matches) show(entry, 'sheet');
+    else if (active?.entry === entry && active.mode === 'click') dismiss();
     else show(entry, 'click');
   });
   container.addEventListener('focusin', event => {
+    if (sheetLayout.matches) return;
     if (event.target instanceof Element && event.target.matches(':focus-visible')) show(entry, 'keyboard');
   });
   container.addEventListener('focusout', event => {
-    if (active?.entry !== entry) return;
+    if (active?.entry !== entry || active.mode === 'sheet') return;
     if (!(event.relatedTarget instanceof Node && container.contains(event.relatedTarget))) dismiss();
   });
 }
 
 document.addEventListener('click', event => {
-  if (active && event.target instanceof Node && !active.entry.container.contains(event.target)) dismiss();
+  if (!active || active.mode === 'sheet') return;
+  if (event.target instanceof Node && !active.entry.container.contains(event.target)) dismiss();
 });
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || !active) return;
+  if (event.key !== 'Escape' || !active || active.mode === 'sheet') return;
   const {box, button} = active.entry;
   if (box.contains(document.activeElement)) button.focus({preventScroll: true});
   dismiss();
 });
+
+function updateLayout() {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#projects .project')) {
+    button.ariaHasPopup = sheetLayout.matches ? 'dialog' : null;
+  }
+  if (!active) return;
+  const {entry, mode} = active;
+  dismiss();
+  // Keep the user's selection across rotation, but don't turn a hover into a modal.
+  if (mode === 'sheet' || mode === 'click') show(entry, sheetLayout.matches ? 'sheet' : 'click');
+}
+
+updateLayout();
+sheetLayout.addEventListener('change', updateLayout);
 
 canTrack.addEventListener('change', () => {
   if (!active) return;
