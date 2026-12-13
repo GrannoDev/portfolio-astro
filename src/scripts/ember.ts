@@ -1,3 +1,5 @@
+import {buttonLight, canTrack} from './button-light';
+
 interface Point {
   x: number;
   y: number;
@@ -18,9 +20,6 @@ const spill = button.querySelector<HTMLElement>('.spill')!;
 const sources = button.querySelectorAll<HTMLElement>('.source');
 const wakes = button.querySelectorAll<HTMLElement>('.wake');
 const sparks = button.querySelector<HTMLElement>('.filings')!;
-const canTrack = matchMedia(
-  '(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (forced-colors:none)',
-);
 const rest = {x: 0, y: 22};
 const wake = {...rest, vx: 0, vy: 0};
 const translate = (x: number, y: number) => `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
@@ -96,15 +95,7 @@ function illuminate() {
   const box = button.getBoundingClientRect();
   const w = box.width,
     h = box.height;
-  const x = cursor.x - box.left,
-    y = cursor.y - box.top;
-  const dx = x - w / 2,
-    dy = y - h / 2;
-  const gap = Math.hypot(Math.max(0, Math.abs(dx) - w / 2), Math.max(0, Math.abs(dy) - h / 2));
-
-  // At a distance, map the bearing onto the rim. On the key, follow the pointer.
-  const u = dx / (w / 2 + gap),
-    v = dy / (h / 2 + gap);
+  const {x, y, gap, u, v} = buttonLight(cursor, box);
   const tilt = (h / (h + gap)) ** 2;
   aim({x: (u * w) / 2, y: (clamp(v + tilt * (0.38 * v + 0.17), -1, 1) * h) / 2});
   cap.style.transform = `perspective(460px) rotateX(${-5 * v * tilt}deg) rotateY(${2.6 * u * tilt}deg)`;
