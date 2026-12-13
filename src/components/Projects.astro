@@ -157,12 +157,15 @@ const groups = sections.map(section => ({
   }
   .project::after {
     inset: -2px;
-    padding: 1.75px;
     background: conic-gradient(
       #ffdaa1, #ff7139 7%, #ff4427 15%, #f4371599 26%, #ff4c2626 44% 56%,
       #f4371599 74%, #ff4427 85%, #ff7139 93%, #ffdaa1
     );
     transform: rotate(var(--turn, 0deg));
+  }
+  .project::after,
+  .face::after {
+    padding: 1.75px;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -206,8 +209,7 @@ const groups = sections.map(section => ({
     --edge: 100%;
     padding-block: 0 var(--bridge);
   }
-  .details::after,
-  .face::before {
+  .details::after {
     content: '';
     position: absolute;
     pointer-events: none;
@@ -215,8 +217,6 @@ const groups = sections.map(section => ({
       to right, transparent, #ff4526 24%, #ffb076 45%, #fff5cd 50%, #ff985b 57%, #ff4321 76%, transparent
     );
     filter: drop-shadow(0 0 2px #ff4019bc) drop-shadow(0 0 7px #ff390f91);
-  }
-  .details::after {
     top: calc(var(--bridge) - 1px);
     left: var(--tip);
     width: min(67px, 2 * var(--tip) - 12px, 200% - 2 * var(--tip) - 12px);
@@ -293,6 +293,7 @@ const groups = sections.map(section => ({
   }
   .face {
     position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center;
     width: 100%;
@@ -300,18 +301,33 @@ const groups = sections.map(section => ({
     border-radius: inherit;
     border: 1px solid transparent;
     background:
-      linear-gradient(176deg, #303135, #212225 72%, #201d1e) padding-box,
-      linear-gradient(165deg, #77787c, #48494e 34%, #303135 74%, #535356) border-box;
+      radial-gradient(ellipse at center, #19191d99, transparent 78%),
+      linear-gradient(110deg, #3c2726, #602f20 18%, #362423 49%, #663220 77%, #412320);
     box-shadow:
-      inset 0 0 0 1px #141518,
       0 0 0 1px #08080b,
-      0 2px 3px #0006;
+      0 2px 3px #0006,
+      0 0 10px #ff431c38,
+      0 0 22px #ff3c141a;
     text-shadow: 0 1px 2px #0006;
   }
+  .face::before,
+  .face::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  .face::after {
+    inset: -1px;
+    background: linear-gradient(110deg, #ca331d, #ff7138 18%, #e43c20 38%, #d43419 60%, #ff8442 77%, #dc361b);
+  }
   .face::before {
-    bottom: -1px;
-    width: 76%;
-    height: 1.6px;
+    inset: 1px;
+    background: linear-gradient(110deg, #ff733f30, #ffbd816b 18%, #ff733f1a 49%, #ffbd816b 77%, #ff733f30);
+    mask-image: radial-gradient(circle, black 0.55px, transparent 1px);
+    mask-size: 4px 4px;
+    mask-position: center;
     opacity: 0.74;
   }
   .visit:is(:focus-visible, :active) .face::before { opacity: 1; }
@@ -452,7 +468,6 @@ const groups = sections.map(section => ({
     font-size: 15px;
   }
   .project-sheet .face { height: 46px; }
-  .project-sheet .face::before { width: 96px; }
   @media (prefers-reduced-motion: no-preference) {
     .project,
     .face { transition: transform 155ms var(--ease-out), box-shadow 180ms ease-out; }
@@ -490,6 +505,6 @@ const groups = sections.map(section => ({
     .project, .face, .surface { border: 1px solid CanvasText; }
     .project[aria-expanded='true'] { outline: 2px solid Highlight; }
     .close::before, .close::after { background: ButtonText; forced-color-adjust: none; }
-    .details::after, .face::before { display: none; }
+    .details::after, .face::before, .face::after { display: none; }
   }
 </style>
