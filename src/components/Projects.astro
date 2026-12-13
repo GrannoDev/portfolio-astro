@@ -54,7 +54,7 @@ const groups = sections.map(section => ({
                       {project.stack.map(tool => <li>{tool}</li>)}
                     </ul>
                     <a class="visit" href={project.url} aria-label={`Visit ${project.title}`} target="_blank" rel="noopener noreferrer">
-                      <span class="face"><span class="glow" aria-hidden="true"></span>Visit</span>
+                      <span class="face">Visit</span>
                     </a>
                   </div>
                 </div>
@@ -163,9 +163,6 @@ const groups = sections.map(section => ({
       #f4371599 74%, #ff4427 85%, #ff7139 93%, #ffdaa1
     );
     transform: rotate(var(--turn, 0deg));
-  }
-  .project::after,
-  .glow::after {
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -296,7 +293,6 @@ const groups = sections.map(section => ({
   }
   .face {
     position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
     width: 100%;
@@ -318,28 +314,10 @@ const groups = sections.map(section => ({
     height: 1.6px;
     opacity: 0.74;
   }
-  .glow {
-    position: absolute;
-    inset: -1px;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    opacity: var(--heat, 0);
-    background: radial-gradient(ellipse 75px 54px at var(--light, 50% 100%), #ff782c40, #ff461611 70%, transparent);
+  .visit:is(:focus-visible, :active) .face::before { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .visit:hover .face::before { opacity: 1; }
   }
-  .glow::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    background: radial-gradient(
-      circle at var(--light, 50% 100%), #fff9cc 6px, #ff904f 18px, #ff421c 30px, transparent 58px
-    );
-  }
-  .face[data-lit]::before,
-  .visit:is(:hover, :focus-visible, :active) .face::before { opacity: 0; }
-  .visit:is(:hover, :focus-visible, :active) .glow { opacity: 1; }
   .details p {
     font: 400 14px/1.52 var(--font-sans);
     color: #c7c7cb;
@@ -480,7 +458,6 @@ const groups = sections.map(section => ({
     .face { transition: transform 155ms var(--ease-out), box-shadow 180ms ease-out; }
     .project::before,
     .project::after,
-    .glow,
     .face::before { transition: opacity 170ms ease-out, transform 220ms var(--ease-out); }
     .icon { transition: transform 200ms var(--ease-out); }
     .project[aria-expanded='true'] .icon { transform: scale(1.055); }
@@ -513,6 +490,6 @@ const groups = sections.map(section => ({
     .project, .face, .surface { border: 1px solid CanvasText; }
     .project[aria-expanded='true'] { outline: 2px solid Highlight; }
     .close::before, .close::after { background: ButtonText; forced-color-adjust: none; }
-    .details::after, .face::before, .glow { display: none; }
+    .details::after, .face::before { display: none; }
   }
 </style>

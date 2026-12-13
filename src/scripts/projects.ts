@@ -1,4 +1,4 @@
-import {buttonLight, canTrack} from './button-light';
+import {canTrack} from './button-light';
 import {bindSheet} from './project-sheet';
 
 interface Entry {
@@ -6,7 +6,6 @@ interface Entry {
   button: HTMLButtonElement;
   box: HTMLElement;
   panel: HTMLElement;
-  face: HTMLElement;
 }
 
 interface OpenProject {
@@ -26,27 +25,12 @@ function turnRim(entry: Entry, angle = entry.box.classList.contains('above') ? 0
   entry.button.style.setProperty('--turn', nearest + 'deg');
 }
 
-function illuminate(entry: Entry, pointer: PointerEvent) {
+function trackRim(entry: Entry, pointer: PointerEvent) {
   if (!canTrack.matches || pointer.pointerType === 'touch' || active?.entry !== entry) return;
-  const {button, face} = entry;
-  const {u, v, gap} = buttonLight(pointer, face.getBoundingClientRect());
-  if (pointer.target === button) {
-    const bounds = button.getBoundingClientRect();
-    const dx = pointer.clientX - bounds.left - bounds.width / 2;
-    const dy = pointer.clientY - bounds.top - bounds.height / 2;
-    if (Math.hypot(dx, dy) >= 4) turnRim(entry, Math.atan2(dx, -dy) * 180 / Math.PI);
-  }
-  const y = Math.max(0, Math.min(100, 55 + 65 * v));
-  face.style.setProperty('--light', `${50 + 50 * u}% ${y}%`);
-  face.style.setProperty('--heat', String(0.08 + 0.92 / (1 + gap / 48)));
-  face.toggleAttribute('data-lit', true);
-}
-
-function resetLight({button, face}: Entry) {
-  button.style.removeProperty('--turn');
-  face.removeAttribute('data-lit');
-  face.style.removeProperty('--light');
-  face.style.removeProperty('--heat');
+  const bounds = entry.button.getBoundingClientRect();
+  const dx = pointer.clientX - bounds.left - bounds.width / 2;
+  const dy = pointer.clientY - bounds.top - bounds.height / 2;
+  if (Math.hypot(dx, dy) >= 4) turnRim(entry, Math.atan2(dx, -dy) * 180 / Math.PI);
 }
 
 function position() {
@@ -81,7 +65,7 @@ function dismiss() {
   if (!active) return;
   const {entry, mode} = active;
   const {button, box} = entry;
-  resetLight(entry);
+  button.style.removeProperty('--turn');
   active = undefined;
   button.setAttribute('aria-expanded', 'false');
   box.hidden = true;
@@ -119,22 +103,18 @@ function show(entry: Entry, mode: OpenProject['mode']) {
 }
 
 bindSheet(sheet, dismiss);
-sheet.addEventListener('pointermove', event => {
-  if (active) illuminate(active.entry, event);
-}, {passive: true});
 
 for (const container of document.querySelectorAll<HTMLElement>('#projects .entry')) {
   const button = container.querySelector('button')!;
   const box = container.querySelector<HTMLElement>('.details')!;
   const panel = box.querySelector<HTMLElement>('.surface')!;
-  const face = box.querySelector<HTMLElement>('.face')!;
-  const entry = {container, button, box, panel, face};
+  const entry = {container, button, box, panel};
 
   container.addEventListener('pointerenter', event => {
     if (sheetLayout.matches || event.pointerType === 'touch' || active?.entry.box.matches(':has(:focus-visible)')) return;
     show(entry, 'hover');
   });
-  container.addEventListener('pointermove', event => illuminate(entry, event), {passive: true});
+  button.addEventListener('pointermove', event => trackRim(entry, event), {passive: true});
   button.addEventListener('pointerleave', () => {
     if (active?.entry === entry) turnRim(entry);
   });
@@ -185,7 +165,7 @@ sheetLayout.addEventListener('change', updateLayout);
 
 canTrack.addEventListener('change', () => {
   if (!active) return;
-  resetLight(active.entry);
+  active.entry.button.style.removeProperty('--turn');
   turnRim(active.entry);
 });
 window.addEventListener('resize', position);
