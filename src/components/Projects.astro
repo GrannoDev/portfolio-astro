@@ -477,8 +477,6 @@ const groups = sections.map(section => ({
     .project::after,
     .icon::before,
     .face::before { transition: opacity 170ms ease-out, transform 220ms var(--ease-out); }
-    .icon { transition: transform 200ms var(--ease-out); }
-    .project[aria-expanded='true'] .icon { transform: scale(1.055); }
     .project:active { transform: translateY(1px) scale(0.96); }
     .visit:active .face { transform: translateY(1px) scale(0.975); }
     .entry .details {
