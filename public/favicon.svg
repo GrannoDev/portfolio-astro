@@ -1,25 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <radialGradient id="glow">
-      <stop stop-color="#ff4b11"/>
-      <stop offset=".46" stop-color="#8f0d04"/>
-      <stop offset=".74" stop-color="#2c0705"/>
-      <stop offset="1" stop-color="#100809"/>
-    </radialGradient>
-    <linearGradient id="ring" x2="0" y2="1">
-      <stop stop-color="#ff491f"/>
-      <stop offset=".52" stop-color="#ff2110"/>
-      <stop offset="1" stop-color="#ff7140"/>
-    </linearGradient>
     <linearGradient id="rim" x2=".28" y2="1">
-      <stop stop-color="#ffe676"/>
-      <stop offset=".55" stop-color="#fffad3"/>
-      <stop offset="1" stop-color="#ffae38"/>
+      <stop stop-color="#65676c"/>
+      <stop offset=".58" stop-color="#28292d"/>
+      <stop offset="1" stop-color="#38383c"/>
     </linearGradient>
+    <linearGradient id="graphite" x2="0" y2="1">
+      <stop stop-color="#2b2c30"/>
+      <stop offset="1" stop-color="#101113"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".25" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".45" stop-color="#f2f1ef"/>
+      <stop offset="1" stop-color="#bdbdc2"/>
+    </linearGradient>
+    <linearGradient id="ember" x2=".2" y2="1">
+      <stop stop-color="#ffac68"/>
+      <stop offset=".55" stop-color="#ff582f"/>
+      <stop offset="1" stop-color="#ee391b"/>
+    </linearGradient>
+    <radialGradient id="heat" cx=".78" cy=".62" r=".37">
+      <stop stop-color="#ff5125" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#ff5125" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <circle r="32" fill="url(#glow)"/>
-  <circle r="27.5" stroke="url(#ring)" stroke-width="4" stroke-dasharray="10 3.8 40 3.8" transform="rotate(-100.4)"/>
-  <path d="M-17-10H17L0 19Z" stroke="#fd310e" stroke-width="8" stroke-linejoin="round"/>
-  <path d="M-17-10H17L0 19Z" stroke="url(#rim)" stroke-width="3.8" stroke-linejoin="round" fill="#390501"/>
-  <path d="M-7-4H7L0 8Z" fill="#fff5bb" stroke="#ff6a22" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="15" fill="url(#rim)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#graphite)"/>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#heat)"/>
+  <path fill="url(#metal)" d="M5 48 17 16H27L32 29 37 16H47L34 48H29L22.5 31 16 48Z"/>
+  <path fill="url(#ember)" d="M48 21 59 48H48L42.5 34.5Z"/>
 </svg>
