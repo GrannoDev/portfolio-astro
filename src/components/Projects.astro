@@ -1,14 +1,5 @@
 ---
-import {getImage, Image} from 'astro:assets';
-import Technologies from './Technologies.astro';
-import Arrow from './Arrow.astro';
-import Gearbox from './Gearbox.astro';
-import Globe from './scenes/Globe.astro';
-import Wall from './scenes/Wall.astro';
-import Split from './scenes/Split.astro';
-import Pinball from './scenes/Pinball.astro';
-import Hand from './scenes/Hand.astro';
-import Lake from './scenes/Lake.astro';
+import {Image} from 'astro:assets';
 import {projects as defaultProjects, type Project} from '../data/projects';
 
 interface Props {
@@ -16,57 +7,62 @@ interface Props {
 }
 
 const {projects = defaultProjects} = Astro.props;
-const kinds = new Set(projects.map((project) => project.kind));
-const filters = {all: 'All', work: 'Work', side: 'Personal'} satisfies Record<'all' | Project['kind'], string>;
-const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: Hand, lake: Lake};
+const sections = [
+  {
+    kind: 'work',
+    heading: 'At Northtech',
+    summary: 'I lead frontend development on ClimbAlong. I also built the website for the Pro Climbing League.',
+  },
+  {
+    kind: 'side',
+    heading: 'After hours',
+    summary: 'My side projects include a website for a pinball pub and apps for splitting bills, scoring whist and logging catches.',
+  },
+] satisfies {kind: Project['kind']; heading: string; summary: string}[];
+const groups = sections.map(section => ({
+  ...section,
+  items: projects.filter(project => project.kind === section.kind),
+})).filter(section => section.items.length);
 ---
 
-{projects.length > 0 && (
-  <section id="projects" aria-labelledby="projects-title" class="section page-shell">
-    <Gearbox />
-    <div id="side" class="mb-8 flex flex-wrap items-center justify-between gap-5">
-      <h2 class="section-title" id="projects-title">Selected projects</h2>
-      {kinds.size > 1 && (
-        <div role="group" aria-label="Filter projects" class="filters" hidden>
-          {Object.entries(filters).map(([kind, label]) => (
-            <button type="button" data-filter={kind} aria-pressed={kind === 'all'} aria-controls="project-list">{label}</button>
-          ))}
-          <span class="selector" aria-hidden="true">
-            <span class="labels">
-              {Object.values(filters).map((label) => <span>{label}</span>)}
-            </span>
-          </span>
-        </div>
-      )}
-    </div>
-    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="project-list">
-      {projects.map(async (project) => {
-        const Scene = project.scene && scenes[project.scene];
-        return (
-          <li data-kind={project.kind}>
-            <a class="project" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={project.title}>
-              <div class="preview" aria-hidden="true">
-                {Scene
-                  ? <Scene logo={(await getImage({src: project.logo, width: 240})).src} />
-                  : <Image src={project.logo} alt="" width={420} class="max-h-20 max-w-[59%] object-contain" />}
-                <span class="reflection"></span>
-              </div>
-              <div class="px-6 pt-5 pb-6">
-                <div class="flex items-center justify-between gap-3">
-                  <h3 class="text-[1.375rem] leading-tight font-semibold tracking-tight">{project.title}</h3>
-                  <span class="launch shrink-0" aria-hidden="true"><Arrow /><Arrow /></span>
+{groups.length > 0 && (
+  <div class="rail" id="projects">
+    {groups.map(({kind, heading, summary, items}) => (
+      <section>
+        <h2>{heading}</h2>
+        <p>{summary}</p>
+        <div class="icons" role="group" aria-label={kind === 'work' ? 'Work projects' : 'Personal projects'}>
+          {items.map((project, index) => {
+            const id = `project-${kind}-${index}`;
+            return (
+              <div class="entry">
+                <button type="button" class="project" aria-label={project.title} aria-expanded="false" aria-controls={id}>
+                  <span class="icon" style={{width: `${project.iconSize ?? 26}px`}}>
+                    <Image src={project.logo} alt="" width={96} loading="eager" />
+                  </span>
+                </button>
+                <div class="details" id={id} role="region" aria-labelledby={`${id}-title`} hidden>
+                  <div class="surface">
+                    <div class="heading">
+                      <h3 id={`${id}-title`}>{project.title}</h3>
+                      <a href={project.url} aria-label={`Visit ${project.title}`} target="_blank" rel="noopener noreferrer">
+                        Visit <span class="go" aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                    {project.description && <p>{project.description}</p>}
+                    <div class="stack-label">Tech stack</div>
+                    <ul class="stack" aria-label="Tech stack">
+                      {project.stack.map(tool => <li>{tool}</li>)}
+                    </ul>
+                  </div>
                 </div>
-                {project.description && <p class="mt-2 text-base/relaxed text-body">{project.description}</p>}
               </div>
-              <div class="stack">
-                <Technologies items={project.stack} />
-              </div>
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </section>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
 )}
 
 <script>
@@ -74,265 +70,226 @@ const scenes = {globe: Globe, wall: Wall, split: Split, pinball: Pinball, hand: 
 </script>
 
 <style>
-  /* Both sets of labels share the same column widths. The moving window
-     reveals the active colour exactly where its edge crosses each letter. */
-  .filters {
-    --selected: 0;
-    --pad: 4px;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+  .rail {
     position: relative;
-    width: min(100%, 17rem);
-    padding: var(--pad);
-    background: #101012;
-    border: 1px solid var(--color-rule);
-    border-radius: 2rem;
-    box-shadow: inset 0 2px 6px #0008;
-    font-size: .94rem;
-    font-weight: 500;
-    text-align: center;
+    margin: 39px 0 0 7px;
+    padding-left: 32px;
   }
-
-  button {
-    border-radius: inherit;
-    min-height: 2.5rem;
-    color: var(--color-body);
-  }
-
-  button:focus-visible {
-    outline-offset: 1px;
-    color: var(--color-ink);
-  }
-
-  .selector {
-    position: absolute;
-    inset: var(--pad) auto var(--pad) var(--pad);
-    width: calc((100% - 2 * var(--pad)) / var(--count));
-    transform: translateX(calc(var(--selected) * 100%));
-    border-radius: inherit;
-    background: linear-gradient(170deg, #473321, #261b12 85%);
-    box-shadow: inset 0 0 0 1px #8f6332, inset 0 2px 2px #ffc16740, 0 2px 6px #0006;
-    color: var(--color-gold);
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .labels {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-    align-items: center;
-    width: calc(var(--count) * 100%);
-    height: 100%;
-    transform: translateX(calc(var(--selected) * -100% / var(--count)));
-  }
-
-  li {
-    min-width: 0;
-  }
-
-  .project {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    border-radius: 16px;
-    background: #111113;
-    color: var(--color-ink);
-    box-shadow: inset 0 0 0 1px #ffffff15;
-    overflow: hidden;
-  }
-
-  .preview {
-    position: relative;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    isolation: isolate;
-    aspect-ratio: 400 / 212;
-    background: #181519;
-    pointer-events: none;
-  }
-
-  .preview > :global(svg) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  .preview::after {
+  .rail::before {
     content: '';
     position: absolute;
-    inset: 0;
-    box-shadow: inset 0 0 0 1px #ffffff0f;
-    border-radius: 16px 16px 0 0;
+    top: 11px;
+    bottom: 0;
+    left: -1px;
+    width: 2px;
+    background: linear-gradient(to bottom, #4b4c4e, #2e2f30 76%, transparent);
+    box-shadow: -1px 0 #0006;
+    mask: linear-gradient(to bottom, #000 76%, transparent);
   }
-
-  .reflection {
+  section { position: relative; }
+  section::before {
+    content: '';
     position: absolute;
-    width: 100%;
-    aspect-ratio: 1;
-    background: radial-gradient(closest-side, #ffe7c226, transparent);
-    opacity: 0;
-    mix-blend-mode: screen;
-  }
-
-  .stack {
-    margin: auto 1.5rem 0;
-    padding: 1.25rem 0 1.5rem;
-    border-top: 1px solid var(--color-rule);
-    color: var(--color-body);
-    font-size: .8125rem;
-  }
-
-  .launch {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 2.125rem;
-    height: 2.125rem;
-    background: #1c1c1f;
-    box-shadow: inset 0 0 0 1px #ffffff1a;
+    left: -39px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    overflow: hidden;
+    background: radial-gradient(circle at 38% 30%, #939598, #49494b 56%, #252527 72%);
+    box-shadow:
+      inset 0 1px 0 #fff3,
+      0 0 0 3px #0a0a0b,
+      0 1px 1px 3px #ffffff21;
   }
-
-  .launch::before {
+  section:first-child::before {
+    background: var(--color-red) radial-gradient(circle at 34% 26%, #fff5 0%, transparent 53%, #65040066 95%);
+    box-shadow:
+      inset 0 1px 0 #ffffff60,
+      0 0 0 3px #0a0a0b,
+      0 1px 1px 3px #ffffff21,
+      0 0 16px #fc48274d;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 560;
+    letter-spacing: -0.032em;
+    line-height: 1.34;
+    margin-bottom: 6px;
+  }
+  section + section { margin-top: 27px; }
+  .icons {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    gap: 10px;
+  }
+  .project {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(138deg, #242527, #1a1b1e);
+    box-shadow:
+      inset 0 1px 2px #ffffff1a,
+      0 0 0 1px #08080b,
+      0 2px 3px #0005;
+  }
+  .icon { aspect-ratio: 1; }
+  .icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .go { font-family: var(--font-mono); color: var(--color-red); }
+  @media (prefers-reduced-motion: no-preference) {
+    .icon,
+    .go { transition: transform 200ms var(--ease-out); }
+    .project:is(:focus-visible, [aria-expanded='true']) .icon { transform: translateY(-2px); }
+    .details a:is(:hover, :focus-visible) .go { transform: translate(2px, -2px); }
+    .project:active,
+    .details a:active { transform: scale(0.96); }
+  }
+  @container (max-width:520px) {
+    .rail { padding-left: 25px; margin-top: 30px; }
+    section::before { left: -32px; }
+    h2 { font-size: 18px; }
+  }
+  .project[aria-expanded='true'] {
+    outline: 1px solid color-mix(in srgb, var(--color-red) 76%, #fff3);
+    outline-offset: 3px;
+    background: linear-gradient(140deg, #38393c, #242529);
+  }
+  .project:focus-visible { outline: 2px solid var(--color-ink); }
+  .details {
+    --panel-limit: 350px;
+    --bridge: 13px;
+    position: absolute;
+    width: min(var(--panel-limit), calc(100cqi - 28px));
+    z-index: 5;
+    padding-block-start: var(--bridge);
+    text-align: left;
+    isolation: isolate;
+  }
+  .details.above { padding-block: 0 var(--bridge); }
+  .details::after {
     content: '';
     position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, #ffe0a6, #e8a649);
-    border-radius: inherit;
-    opacity: 0;
+    top: calc(var(--bridge) - 5px);
+    left: var(--tip);
+    width: 11px;
+    height: 11px;
+    transform: translateX(-50%) rotate(45deg);
+    background: #2a2b2e;
+    box-shadow: -1px -1px 0 #ffffff35;
   }
-
-  .launch :global(svg) { position: absolute; }
-  .launch :global(svg + svg) { transform: translateY(180%); color: #28170b; }
-
-  .project[data-active] .launch::before { opacity: 1; }
-  .project[data-active] .launch :global(svg) { transform: translateY(-180%); }
-  .project[data-active] .launch :global(svg + svg) { transform: translateY(0); }
-  .project[data-active] .stack :global(svg) { color: var(--color-gold); }
-
-  @media (hover: hover) and (pointer: fine) {
-    button:hover { color: white; }
+  .details.above::after {
+    top: auto;
+    bottom: calc(var(--bridge) - 5px);
+    background: #1d1e21;
+    box-shadow: 1px 1px 0 #ffffff1a;
   }
-
+  .surface {
+    color: var(--color-ink);
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: var(--available);
+    padding: 17px 20px 19px;
+    position: relative;
+    border-radius: 17px;
+    background: var(--grain), linear-gradient(#2a2b2e, #222326 44%, #1d1e21);
+    background-blend-mode: soft-light, normal;
+    box-shadow:
+      inset 0 1px 0 #ffffff26,
+      inset 0 0 0 1px #ffffff10,
+      0 0 0 1px #08080a,
+      0 2px 6px #0005,
+      0 16px 36px -5px #000a;
+    scrollbar-width: thin;
+  }
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .heading h3 {
+    margin: 0;
+    color: var(--color-ink);
+    font: 580 19px/1.26 var(--font-sans);
+    letter-spacing: -0.04em;
+  }
+  .details a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 0.34em;
+    margin: -9px -6px -9px 0;
+    padding-inline: 6px;
+    font: 500 13px/1.3 var(--font-sans);
+    color: #e4e3e1;
+    letter-spacing: -0.012em;
+    flex: none;
+  }
+  .details a:is(:hover, :focus-visible) {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .details .go { font-size: 17px; line-height: 1; }
+  .details p {
+    font: 400 14px/1.5 var(--font-sans);
+    color: #c6c6c9;
+    margin-top: 9px;
+    letter-spacing: -0.013em;
+    text-wrap: pretty;
+  }
+  .stack-label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #aeb0b6;
+    margin-block: 17px 9px;
+    font: 400 11px/1.3 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.085em;
+  }
+  .stack-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #fff2;
+  }
+  .stack {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stack li {
+    list-style: none;
+    margin: 0;
+    padding: 4px 8px;
+    background: #ffffff0b;
+    box-shadow: inset 0 0 0 1px #ffffff0f;
+    border-radius: 6px;
+    color: #dedee1;
+    font: 450 12px/1.35 var(--font-sans);
+    letter-spacing: -0.008em;
+  }
+  @container (max-width: 380px) {
+    .surface { padding: 15px 16px 16px; }
+    .heading h3 { font-size: 17px; }
+    .details p { line-height: 1.46; }
+    .stack-label { margin-block: 14px 8px; }
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .selector, .labels {
-      transition: transform 250ms var(--ease-out);
-    }
-
-    .launch :global(svg), .launch::before {
-      transition: transform 250ms var(--ease-out), opacity 160ms ease;
-    }
-
-    .project:active {
-      transform: scale(.985);
-    }
-
-    .stack :global(svg) { transition: color 150ms ease; }
-    .project[data-active] .stack :global(svg) { transition-delay: calc(var(--step) * 16ms); }
-
-    @media (hover: hover) and (pointer: fine) {
-      .reflection { transition: opacity 200ms, transform 200ms var(--ease-out); }
-      .project:hover .reflection { opacity: 1; }
-    }
-  }
-</style>
-
-<style is:global>
-  /* Keep the selector live while the artwork changes. The sections below
-     the grid follow its bottom edge when a row is added or removed. */
-  :root:active-view-transition-type(projects) {
-    view-transition-name: none;
-  }
-
-  :root:active-view-transition-type(projects) #project-list > li {
-    view-transition-name: var(--slot);
-    view-transition-class: var(--change);
-  }
-
-  :root:active-view-transition-type(projects) #project-list .stack { view-transition-name: var(--tech); }
-
-  ::view-transition-group(*.steady) {
-    overflow: clip;
-    background: #111113;
-    border-radius: 16px;
-  }
-
-  :root:active-view-transition-type(projects) #releases { view-transition-name: experience; }
-  :root:active-view-transition-type(projects) #about { view-transition-name: about; }
-  :root:active-view-transition-type(projects) footer { view-transition-name: footer; }
-
-  /* Clear a departing row before sliding the artwork into that space.
-     The metal surface stays visible throughout the transition. */
-  :root:active-view-transition-type(projects) :is(#releases, #about, footer) {
-    view-transition-class: following;
-  }
-
-  :root:active-view-transition-type(projects)::view-transition {
-    pointer-events: none;
-  }
-
-  :root:active-view-transition-type(projects)::view-transition-group(*) {
-    animation-duration: 250ms;
-    animation-timing-function: var(--ease-out);
-  }
-
-  :root:active-view-transition-type(projects-contract)::view-transition-group(*.following) {
-    animation-delay: 100ms;
-    animation-duration: 150ms;
-  }
-
-  :root:active-view-transition-type(projects-next) {
-    --leaving: inset(0 100% 0 -12px round 16px);
-    --arriving: inset(0 -12px 0 100% round 16px);
-    --shift: 12px;
-  }
-
-  :root:active-view-transition-type(projects-previous) {
-    --leaving: inset(0 -12px 0 100% round 16px);
-    --arriving: inset(0 100% 0 -12px round 16px);
-    --shift: -12px;
-  }
-
-  ::view-transition-old(*.steady), ::view-transition-new(*.steady),
-  ::view-transition-old(*.tile), ::view-transition-new(*.tile) {
-    object-fit: none;
-    object-position: top;
-  }
-
-  ::view-transition-old(*.tile), ::view-transition-new(*.tile) {
-    mix-blend-mode: normal;
-    animation: swap 250ms ease both;
-  }
-
-  ::view-transition-old(*.tile) {
-    --end: var(--leaving);
-    --out: calc(-1 * var(--shift));
-  }
-
-  ::view-transition-new(*.tile) {
-    --start: var(--arriving);
-    --in: var(--shift);
-  }
-
-  ::view-transition-old(*.tile):only-child { animation-duration: 100ms; }
-  :root:active-view-transition-type(projects-expand)::view-transition-new(*.tile):only-child {
-    animation-delay: 100ms;
-    animation-duration: 150ms;
-  }
-
-  @keyframes swap {
-    from {
-      clip-path: var(--start, inset(0 round 16px));
-      transform: translateX(var(--in, 0));
-    }
-    to {
-      clip-path: var(--end, inset(0 round 16px));
-      transform: translateX(var(--out, 0));
+    .details { animation: mg-show 155ms var(--ease-out); transform-origin: var(--tip) top; }
+    .details.above { transform-origin: var(--tip) bottom; }
+    @keyframes mg-show {
+      from { opacity: 0; transform: scale(0.975); }
     }
   }
 </style>

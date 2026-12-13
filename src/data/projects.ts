@@ -13,7 +13,7 @@ export interface Project {
   description: string;
   stack: string[];
   url: string;
-  scene?: 'globe' | 'wall' | 'split' | 'pinball' | 'hand' | 'lake';
+  iconSize?: number;
   logo: ImageMetadata;
 }
 
@@ -23,20 +23,21 @@ export const projects: Project[] = [
     type: 'Web application, at Northtech',
     title: 'Pro Climbing League',
     description:
-      'Web application for a global climbing league. I built it end to end, including the qualification format, with content managed in Sanity.',
+      'Pro Climbing League is an international climbing competition. The site explains how athletes qualify. Organizers can update the content without a developer.',
     stack: ['SvelteKit', 'TypeScript', 'Sanity', 'PostHog'],
     url: 'https://www.proclimbing.com/',
-    scene: 'globe',
+    iconSize: 30,
     logo: proClimbingLeague,
   },
   {
     kind: 'work',
     type: 'Product, at Northtech',
     title: 'ClimbAlong',
-    description: 'Digital climbing platform. I help build performant user experiences and scalable application features.',
+    description:
+      'ClimbAlong helps climbing gyms run competitions. Organizers can track scores as climbers compete. The scoreboard lets climbers and spectators follow the results.',
     stack: ['Angular', 'TypeScript', 'Java', 'Spring Boot', 'Tailwind CSS', 'PostgreSQL'],
     url: 'https://climbalong.com/',
-    scene: 'wall',
+    iconSize: 22,
     logo: climbAlong,
   },
   {
@@ -44,30 +45,30 @@ export const projects: Project[] = [
     type: 'Web application',
     title: 'Barepenge',
     description:
-      'Collects a household’s subscriptions and fixed expenses in one place and shows how to split them, so everyone agrees on what each person transfers.',
+      'Barepenge puts a household’s recurring bills and subscriptions in one place. It splits the costs between the people who share them. Each person can see exactly how much to transfer.',
     stack: ['SvelteKit', 'TypeScript', 'Tailwind CSS', 'Hono', 'Drizzle', 'PostgreSQL', 'Better Auth'],
     url: 'https://barepenge.dk/',
-    scene: 'split',
+    iconSize: 30,
     logo: barepenge,
   },
   {
     kind: 'side',
     type: 'Website',
     title: 'Silverball',
-    description: 'Danish gaming pub centred on pinball culture, built for discoverability and a clear content experience.',
+    description:
+      'Silverball is a Danish pub where people meet to play pinball. The website helps players find the pub. New visitors can see what to expect before they go.',
     stack: ['SvelteKit', 'TypeScript', 'Tailwind CSS', 'Firebase'],
     url: 'https://silverball.dk/',
-    scene: 'pinball',
     logo: silverball,
   },
   {
     kind: 'side',
     type: 'Mobile app',
     title: 'Pirate Whist',
-    description: 'Keeps whist scores straight: rounds, tricks and points, so the game stays about the cards and not the maths.',
+    description:
+      'Pirate Whist keeps score during a game of whist. Players enter the tricks they take in each round. The app adds up the points so nobody has to keep a paper tally.',
     stack: ['React Native', 'Expo'],
     url: 'https://piratewhist.com/',
-    scene: 'hand',
     logo: pirateWhist,
   },
   {
@@ -75,10 +76,9 @@ export const projects: Project[] = [
     type: 'Web and mobile app',
     title: 'Knap & Hug',
     description:
-      'Runs my fishing club with friends, on the web and as a mobile app: planning trips, logging catches and keeping everyone in the loop. Members only.',
+      'Knap & Hug is a private app for the fishing club I run with friends. We use it to plan trips and log our catches. Members can follow the same updates on the web or on a phone.',
     stack: ['SvelteKit', 'TypeScript', 'Tailwind CSS', 'Hono', 'Drizzle', 'PostgreSQL', 'Better Auth', 'Expo'],
     url: 'https://knapoghug.com/',
-    scene: 'lake',
     logo: knapOgHug,
   },
 ];

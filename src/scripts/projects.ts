@@ -1,117 +1,104 @@
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const pointer = matchMedia('(hover: hover) and (pointer: fine)');
-
-function setupFilters(group: HTMLElement) {
-  const buttons = Array.from(group.querySelectorAll('button'));
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('#project-list > li'));
-  group.style.setProperty('--count', String(buttons.length));
-  group.hidden = false;
-
-  function select(button: HTMLButtonElement, index: number) {
-    const active = buttons.findIndex((item) => item.getAttribute('aria-pressed') === 'true');
-    if (active === index) return;
-
-    buttons[active].setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-pressed', 'true');
-    group.style.setProperty('--selected', String(index));
-    const filter = button.dataset.filter;
-    const before = cards.filter((card) => !card.hidden);
-    const after = cards.filter((card) => filter === 'all' || card.dataset.kind === filter);
-
-    function update() {
-      cards.forEach((card) => { card.hidden = !after.includes(card); });
-    }
-
-    if (reduceMotion.matches || !document.startViewTransition || !CSS.supports('selector(:active-view-transition-type(projects))')) {
-      update();
-      return;
-    }
-
-    // Pair by grid slot. On phones a project can move several screens.
-    // Cards in the same slot only need to follow the change in row height.
-    function pair(items: HTMLElement[]) {
-      items.forEach((card, i) => {
-        card.style.setProperty('--slot', `project-${i}`);
-        const steady = before[i] === after[i];
-        card.style.setProperty('--change', steady ? 'steady' : 'tile');
-        card.style.setProperty('--tech', steady ? `tech-${i}` : 'none');
-      });
-    }
-    pair(before);
-    const transition = document.startViewTransition({
-      types: [
-        'projects',
-        index > active ? 'projects-next' : 'projects-previous',
-        after.length < before.length ? 'projects-contract' : 'projects-expand',
-      ],
-      update() {
-        if (button.getAttribute('aria-pressed') !== 'true') return;
-        update();
-        pair(after);
-      },
-    });
-    // A second click can cancel the first capture before it is ready.
-    transition.ready.catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
-    });
-  }
-
-  buttons.forEach((button, index) => button.addEventListener('click', () => select(button, index)));
+interface Entry {
+  container: HTMLElement;
+  button: HTMLButtonElement;
+  box: HTMLElement;
+  panel: HTMLElement;
 }
 
-const filters = document.querySelector<HTMLElement>('#projects .filters');
-if (filters) setupFilters(filters);
+interface OpenProject {
+  entry: Entry;
+  mode: 'hover' | 'keyboard' | 'click';
+}
 
-function updateScene(project: Element) {
-  const active = project.matches(':focus-visible') ||
-    (pointer.matches ? project.matches(':hover') : project.hasAttribute('data-in-view'));
-  if (project.hasAttribute('data-active') === active) return;
-  project.toggleAttribute('data-active', active);
+let active: OpenProject | undefined;
+let closeTimer: number | undefined;
+
+function position() {
   if (!active) return;
+  const {button, box, panel} = active.entry;
+  if (!box.offsetParent) return dismiss();
+  const origin = box.offsetParent.getBoundingClientRect();
+  const icon = button.getBoundingClientRect();
+  const center = icon.left + icon.width / 2;
+  const gutter = 14;
+  const left = Math.max(
+    gutter,
+    Math.min(document.documentElement.clientWidth - gutter - box.offsetWidth, center - box.offsetWidth / 2),
+  );
 
-  // Play a one-shot scene through to its resting pose, even if the pointer leaves.
-  const scene = project.getAnimations({subtree: true}).filter((anim) => anim instanceof CSSAnimation);
-  if (!scene.some((anim) => anim.playState === 'running')) {
-    scene.forEach((anim) => anim.play());
-  }
+  // Keep the tip on the icon even when the panel has to shift at a screen edge.
+  box.style.left = Math.round(left - origin.left) + 'px';
+  box.style.setProperty('--tip', Math.round(center - left) + 'px');
+
+  const gap = box.offsetHeight - panel.offsetHeight;
+  const above = icon.top - 12;
+  const below = window.innerHeight - icon.bottom - 12;
+  const onTop = above >= panel.scrollHeight + gap || above >= below;
+  box.classList.toggle('above', onTop);
+  box.style.setProperty('--available', Math.max(84, (onTop ? above : below) - gap) + 'px');
+  box.style.top = Math.round((onTop ? icon.top - box.offsetHeight : icon.bottom) - origin.top) + 'px';
 }
 
-// On touch screens the illustration plays as it enters the viewport.
-// The whole card stays a normal link, including on the first tap.
-const observer = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    const project = entry.target.closest('.project');
-    if (!project || pointer.matches) continue;
-    project.toggleAttribute('data-in-view', entry.intersectionRatio >= .65);
-    updateScene(project);
+function dismiss() {
+  clearTimeout(closeTimer);
+  if (!active) return;
+  const {button, box} = active.entry;
+  active = undefined;
+  button.setAttribute('aria-expanded', 'false');
+  box.hidden = true;
+}
+
+function show(entry: Entry, mode: OpenProject['mode']) {
+  clearTimeout(closeTimer);
+  if (active?.entry === entry) {
+    if (mode !== 'hover') active.mode = mode;
+    return;
   }
-}, {threshold: .65});
+  dismiss();
+  active = {entry, mode};
+  entry.button.setAttribute('aria-expanded', 'true');
+  entry.box.hidden = false;
+  entry.panel.scrollTop = 0;
+  position();
+}
 
-for (const project of document.querySelectorAll<HTMLAnchorElement>('.project')) {
-  const reflection = project.querySelector<HTMLElement>('.reflection')!;
-  const preview = project.querySelector('.preview')!;
+for (const container of document.querySelectorAll<HTMLElement>('#projects .entry')) {
+  const button = container.querySelector('button')!;
+  const box = container.querySelector<HTMLElement>('.details')!;
+  const panel = box.querySelector<HTMLElement>('.surface')!;
+  const entry = {container, button, box, panel};
 
-  const activate = () => updateScene(project);
-
-  function updateInput() {
-    if (pointer.matches) {
-      observer.unobserve(preview);
-      project.removeAttribute('data-in-view');
-    } else {
-      observer.observe(preview);
+  container.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch' || active?.entry.box.contains(document.activeElement)) return;
+    show(entry, 'hover');
+  });
+  container.addEventListener('pointerleave', () => {
+    if (active?.entry === entry && active.mode === 'hover') {
+      closeTimer = window.setTimeout(dismiss, 145);
     }
-    activate();
-  }
-
-  updateInput();
-  pointer.addEventListener('change', updateInput);
-  project.addEventListener('pointerenter', activate);
-  project.addEventListener('pointerleave', activate);
-  project.addEventListener('focus', activate);
-  project.addEventListener('blur', activate);
-  project.addEventListener('pointermove', (event) => {
-    if (!pointer.matches || reduceMotion.matches) return;
-    const {x, y, width, height} = project.getBoundingClientRect();
-    reflection.style.transform = `translate(${(event.clientX - x) / width * 100 - 50}%, ${(event.clientY - y) / height * 50 - 25}%)`;
+  });
+  button.addEventListener('click', () => {
+    if (active?.entry === entry && active.mode === 'click') dismiss();
+    else show(entry, 'click');
+  });
+  container.addEventListener('focusin', event => {
+    if (event.target instanceof Element && event.target.matches(':focus-visible')) show(entry, 'keyboard');
+  });
+  container.addEventListener('focusout', event => {
+    if (active?.entry !== entry) return;
+    if (!(event.relatedTarget instanceof Node && container.contains(event.relatedTarget))) dismiss();
   });
 }
+
+document.addEventListener('click', event => {
+  if (active && event.target instanceof Node && !active.entry.container.contains(event.target)) dismiss();
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !active) return;
+  const {box, button} = active.entry;
+  if (box.contains(document.activeElement)) button.focus({preventScroll: true});
+  dismiss();
+});
+
+window.addEventListener('resize', position);
+window.addEventListener('scroll', position, {passive: true});

@@ -6,8 +6,8 @@ export const siteConfig = {
     "Magnus Granno is a fullstack developer with a frontend focus, leading frontend on ClimbAlong at Northtech and building fast, well-made web products from Denmark.",
   locale: "en_US",
   language: "en-US",
-  themeColor: "#09090b",
-  role: "Fullstack Software Developer",
+  themeColor: "#101113",
+  role: "Full-stack developer",
   location: "Denmark",
   employer: "Northtech Aps",
   education: "Cphbusiness Academy",
@@ -53,8 +53,8 @@ export const siteConfig = {
 } as const;
 
 export const profiles = {
-  linkedin: {label: "LinkedIn", href: "https://www.linkedin.com/in/magnus-granno-b965911bb"},
   github: {label: "GitHub", href: "https://github.com/GrannoDev"},
+  linkedin: {label: "LinkedIn", href: "https://www.linkedin.com/in/magnus-granno-b965911bb"},
   x: {label: "X", href: "https://x.com/magnus_granno"},
 } as const;
 

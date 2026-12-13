@@ -7,9 +7,7 @@
 import type {InferGetStaticPropsType} from 'astro';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
-import Experience from '../components/Experience.astro';
 import Projects from '../components/Projects.astro';
-import About from '../components/About.astro';
 import {datasets} from '../data/fixtures/datasets';
 
 export function getStaticPaths() {
@@ -23,10 +21,8 @@ const {data} = current;
 ---
 
 <Layout title={`${current.label} | dev`} pathname={`/dev/${current.name}`} contact={data.contact}>
-  <Hero identity={data.identity} links={data.links} />
+  <Hero identity={data.identity} />
   <Projects projects={data.projects} />
-  <Experience roles={data.roles} />
-  <About tools={data.tools} exploring={data.exploring} />
   <nav
     aria-label="Data set"
     style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:2px;padding:3px;border-radius:999px;background:#d4d4d8;font:13px/1 system-ui,sans-serif">

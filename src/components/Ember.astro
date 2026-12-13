@@ -1,0 +1,175 @@
+---
+interface Props {
+  email: string;
+}
+
+const {email} = Astro.props;
+---
+
+<a class="ember" href={`mailto:${email}`}>
+  <span class="spill" aria-hidden="true"><span class="source"></span></span>
+  <span class="cap">
+    <span class="bed" aria-hidden="true">
+      <span class="wake"></span>
+      <span class="source"></span>
+      <span class="mesh"><span class="source"></span></span>
+    </span>
+    <span class="bevel" aria-hidden="true"><span class="wake"></span><span class="source"></span></span>
+    <span class="label">Email me</span>
+  </span>
+  <span class="filings" aria-hidden="true"></span>
+</a>
+
+<script>
+  import '../scripts/ember';
+</script>
+
+<style>
+  a.ember {
+    position: relative;
+    display: inline-grid;
+    isolation: isolate;
+    border-radius: 14px;
+    min-height: 44px;
+    color: #f9f8f6;
+    transform: none;
+    transition: none;
+    flex: none;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .ember * { pointer-events: none; }
+  .ember:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .ember .cap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    padding-inline: 36.5px;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: inherit;
+    font: 550 15px/1 var(--font-sans);
+    letter-spacing: -0.021em;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #0006;
+    background:
+      linear-gradient(177deg, #2b2c2f 0%, #1b1c20 78%, #231e1e) padding-box,
+      linear-gradient(172deg, #77787b, #46474b 38%, #343539 67%, #595858) border-box;
+    box-shadow:
+      inset 0 0 0 1px #16171a,
+      0 0 0 1px #09090a,
+      0 3px 6px -1px #0007;
+  }
+  .ember .cap::before {
+    content: '';
+    position: absolute;
+    inset: auto 17% -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent 0%, #ff4c29 24%, #ff9369 50%, #ff4c29 76%, transparent);
+    filter: drop-shadow(0 -1px 3px #ff431c99) drop-shadow(0 1px 4px #ff381766);
+    transform: scaleX(0.74);
+  }
+  .ember :is(.spill, .bed, .bevel, .mesh, .filings) {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .ember :is(.spill, .bed, .bevel) { opacity: 0; }
+  .ember .spill { z-index: -1; }
+  .ember .bed {
+    overflow: hidden;
+    z-index: -1;
+    border-radius: 13px;
+  }
+  .ember .bevel {
+    inset: -1px;
+    padding: 1.75px;
+    overflow: hidden;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .ember :is(.source, .wake) {
+    position: absolute;
+    width: 144px;
+    height: 144px;
+    left: 50%;
+    top: 50%;
+    margin: -72px;
+    transform: translate3d(0, 22px, 0);
+  }
+  .ember .spill .source {
+    background: radial-gradient(closest-side, #ff612590 0%, #ff411748 25%, #ff37141c 49%, transparent 77%);
+  }
+  .ember .bed > .source {
+    background: radial-gradient(closest-side, #ff752e3b, #ff52242e 30%, #ff3e1b14 62%, transparent 95%);
+  }
+  .ember .bed > .wake { background: radial-gradient(closest-side, #ff40161c, transparent 82%); }
+  .ember .mesh {
+    overflow: hidden;
+    mask-image: radial-gradient(circle at center, black 0.55px, transparent 1px);
+    mask-size: 4px 4px;
+  }
+  .ember .mesh .source { background: radial-gradient(closest-side, #ffbd816b, #ff733f36 36%, transparent 62%); }
+  .ember .bevel .source {
+    background: radial-gradient(
+      closest-side,
+      #fff5c3 0%,
+      #ffd294 14%,
+      #ff823e 27%,
+      #ff471d 43%,
+      #ff3925a1 62%,
+      transparent 93%
+    );
+  }
+  .ember .bevel .wake { background: radial-gradient(closest-side, #ff672a, #ff3214ab 31%, transparent 97%); }
+  .ember .filings { overflow: visible; }
+  .ember :global(.mote) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4px;
+    height: 1.5px;
+    border-radius: 1px;
+    opacity: 0;
+    background: linear-gradient(90deg, #ff4614aa, #ffb14d 69%, #fffeca);
+    box-shadow:
+      0 0 3px #ff471a,
+      0 0 7px #ff381c9c;
+  }
+  .ember:is(:focus-visible, :active) .bed { opacity: 0.68; }
+  .ember:is(:focus-visible, :active) .bevel { opacity: 1; }
+  .ember:is(:focus-visible, :active) .spill { opacity: 0.5; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ember .cap { transition: transform 160ms var(--ease-out); }
+    .ember :is(.spill, .bed, .bevel),
+    .ember .cap::before { transition: opacity 160ms var(--ease-out); }
+    .ember:active .cap { transform: translateY(1px) scale(0.97) !important; transition-duration: 100ms; }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .ember[data-lit] .cap::before { opacity: 0; }
+    .ember .source { transition: transform 100ms var(--ease-out); }
+    .ember:not([data-lit]) .wake { transition: transform 160ms var(--ease-out); }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+    .ember:hover .bevel { opacity: 1; }
+    .ember:hover .bed { opacity: 0.65; }
+  }
+  @container (max-width:390px) {
+    .ember .cap { padding-inline: 31px; }
+  }
+  @container (max-width:350px) {
+    .ember .cap { font-size: 14px; }
+  }
+  @media (forced-colors: active) {
+    .ember .cap { border-color: LinkText; }
+    .ember :is(.spill, .bed, .bevel, .filings),
+    .ember .cap::before { display: none; }
+  }
+</style>
