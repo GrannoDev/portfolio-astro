@@ -1,6 +1,7 @@
 @import '@fontsource-variable/schibsted-grotesk';
 @import '@fontsource/jetbrains-mono/latin-400.css';
-@import 'tailwindcss';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
 
 /*
  * Fallbacks sized to Schibsted Grotesk's metrics, so text keeps its line breaks and

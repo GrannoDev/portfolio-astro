@@ -20,6 +20,8 @@ const devDatasets = {
 // https://astro.build/config
 export default defineConfig({
   site: "https://magnusgranno.com",
+  // The portfolio has one HTML page, so its CSS can ship in the first response.
+  build: { inlineStylesheets: "always" },
   integrations: [devDatasets],
   vite: {
     plugins: [tailwindcss()],

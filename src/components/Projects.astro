@@ -34,12 +34,21 @@ const groups = sections.map(section => ({
         <div class="icons" role="group" aria-label={kind === 'work' ? 'Work projects' : 'Personal projects'}>
           {items.map((project, index) => {
             const id = `project-${kind}-${index}`;
+            const iconSize = project.iconSize ?? 26;
             return (
               <div class="entry">
                 <button type="button" class="project" aria-label={project.title} aria-expanded="false" aria-controls={id}>
                   <span class="rim" aria-hidden="true"></span>
-                  <span class="icon" style={{width: `${project.iconSize ?? 26}px`}}>
-                    <Image src={project.logo} alt="" width={96} loading="eager" />
+                  <span class="icon" style={{width: `${iconSize}px`}}>
+                    <Image
+                      src={project.logo}
+                      alt=""
+                      width={iconSize}
+                      height={iconSize}
+                      fit="contain"
+                      densities={project.logo.format === 'svg' ? undefined : [1, 2, 3]}
+                      loading="eager"
+                    />
                   </span>
                 </button>
                 <div class="details" id={id} role="region" aria-labelledby={`${id}-title`} hidden>
