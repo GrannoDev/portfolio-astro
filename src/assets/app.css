@@ -96,6 +96,9 @@
 }
 
 .journal { width: min(542px, calc(100% - 64px)); }
+:root:not([data-pointer]) .journal *,
+:root:not([data-pointer]) .journal ::before,
+:root:not([data-pointer]) .journal ::backdrop { transition: none !important; }
 .log p { font-size: 16px; color: var(--color-body); line-height: 1.51; letter-spacing: -.016em; text-wrap: pretty; }
 
 @container (max-width: 520px) {

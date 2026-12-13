@@ -4,6 +4,7 @@ import {bindSheet} from './project-sheet';
 interface Entry {
   container: HTMLElement;
   button: HTMLButtonElement;
+  rim: HTMLElement;
   box: HTMLElement;
   panel: HTMLElement;
 }
@@ -18,11 +19,11 @@ const sheet = document.querySelector<HTMLDialogElement>('.project-sheet')!;
 let active: OpenProject | undefined;
 let closeTimer: number | undefined;
 
-function turnRim(entry: Entry, angle = entry.box.classList.contains('above') ? 0 : 180) {
-  // Cross the seam of the circle by the shortest path.
-  const previous = parseFloat(entry.button.style.getPropertyValue('--turn')) || 0;
+function turnRim({rim, box}: Entry, angle = box.classList.contains('above') ? 0 : 180) {
+  // Keep the last angle through dismissal so the rim never unwinds as it fades.
+  const previous = parseFloat(rim.style.rotate) || 0;
   const nearest = angle + 360 * Math.round((previous - angle) / 360);
-  entry.button.style.setProperty('--turn', nearest + 'deg');
+  rim.style.rotate = nearest + 'deg';
 }
 
 function trackRim(entry: Entry, pointer: PointerEvent) {
@@ -65,7 +66,6 @@ function dismiss() {
   if (!active) return;
   const {entry, mode} = active;
   const {button, box} = entry;
-  button.style.removeProperty('--turn');
   active = undefined;
   button.setAttribute('aria-expanded', 'false');
   box.hidden = true;
@@ -88,9 +88,11 @@ function show(entry: Entry, mode: OpenProject['mode']) {
     if (mode !== 'hover') active.mode = mode;
     return;
   }
+  const first = !active;
   dismiss();
   active = {entry, mode};
   entry.button.setAttribute('aria-expanded', 'true');
+  entry.box.toggleAttribute('data-enter', first && (mode === 'hover' || mode === 'click'));
   entry.box.hidden = false;
   if (mode === 'sheet') {
     // Move the existing content so each project keeps one link and one accessible name.
@@ -106,9 +108,10 @@ bindSheet(sheet, dismiss);
 
 for (const container of document.querySelectorAll<HTMLElement>('#projects .entry')) {
   const button = container.querySelector('button')!;
+  const rim = button.querySelector<HTMLElement>('.rim')!;
   const box = container.querySelector<HTMLElement>('.details')!;
   const panel = box.querySelector<HTMLElement>('.surface')!;
-  const entry = {container, button, box, panel};
+  const entry = {container, button, rim, box, panel};
 
   container.addEventListener('pointerenter', event => {
     if (sheetLayout.matches || event.pointerType === 'touch' || active?.entry.box.matches(':has(:focus-visible)')) return;
@@ -164,9 +167,7 @@ updateLayout();
 sheetLayout.addEventListener('change', updateLayout);
 
 canTrack.addEventListener('change', () => {
-  if (!active) return;
-  active.entry.button.style.removeProperty('--turn');
-  turnRim(active.entry);
+  if (active) turnRim(active.entry);
 });
 window.addEventListener('resize', position);
 window.addEventListener('scroll', position, {passive: true});

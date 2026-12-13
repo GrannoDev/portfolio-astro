@@ -38,7 +38,8 @@ const {email, profiles} = Astro.props;
   }
   .social [aria-label='X'] :global(svg) { width: 17px; height: 17px; }
   @media (prefers-reduced-motion: no-preference) {
-    .social a:active { transform: scale(0.96); }
+    .social a { transition: color 160ms ease, transform 100ms var(--ease-out); }
+    .social a:active:not(:focus-visible) { transform: scale(0.97); transition-duration: 160ms; }
   }
   .social a {
     display: grid;
@@ -59,9 +60,9 @@ const {email, profiles} = Astro.props;
       inset 0 1px 2px #0005,
       0 1px #ffffff1a;
     opacity: 0;
-    transition: opacity 160ms ease-out;
+    transition: opacity 160ms var(--ease-out);
   }
-  .social a:is(:hover, :focus-visible) { color: var(--color-ink); }
+  .social a:focus-visible { color: var(--color-ink); }
   .contact-pane {
     --pane: 0.46;
     display: flex;
@@ -103,6 +104,7 @@ const {email, profiles} = Astro.props;
     .social [aria-label='X'] :global(svg) { width: 15px; height: 15px; }
   }
   @media (hover: hover) and (pointer: fine) {
+    .social a:hover { color: var(--color-ink); }
     .social a:hover::before { opacity: 1; }
   }
 </style>

@@ -37,6 +37,7 @@ const groups = sections.map(section => ({
             return (
               <div class="entry">
                 <button type="button" class="project" aria-label={project.title} aria-expanded="false" aria-controls={id}>
+                  <span class="rim" aria-hidden="true"></span>
                   <span class="icon" style={{width: `${project.iconSize ?? 26}px`}}>
                     <Image src={project.logo} alt="" width={96} loading="eager" />
                   </span>
@@ -144,38 +145,35 @@ const groups = sections.map(section => ({
       0 2px 3px #0007;
   }
   .project::before,
-  .project::after {
-    content: '';
+  .rim {
     position: absolute;
     pointer-events: none;
     border-radius: inherit;
     opacity: 0;
   }
   .project::before {
+    content: '';
     inset: -1px;
     background: radial-gradient(circle at 50% 0, #ff67373b, transparent 71%);
-  }
-  .project::after {
-    inset: -2px;
-    background: conic-gradient(
-      #ffdaa1, #ff7139 7%, #ff4427 15%, #f4371599 26%, #ff4c2626 44% 56%,
-      #f4371599 74%, #ff4427 85%, #ff7139 93%, #ffdaa1
-    );
-    transform: rotate(var(--turn, 0deg));
-    padding: 1.75px;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  .project[aria-expanded='true'] {
     box-shadow:
       0 0 0 2px #0e0e10,
       0 0 0 3px #ffffff08,
       0 3px 4px #0006,
       0 -2px 12px #ff451b45;
   }
+  .rim {
+    inset: -2px;
+    background: conic-gradient(
+      #ffdaa1, #ff7139 7%, #ff4427 15%, #f4371599 26%, #ff4c2626 44% 56%,
+      #f4371599 74%, #ff4427 85%, #ff7139 93%, #ffdaa1
+    );
+    padding: 1.75px;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
   .project[aria-expanded='true']::before,
-  .project[aria-expanded='true']::after { opacity: 1; }
+  .project[aria-expanded='true'] .rim { opacity: 1; }
   .icon {
     position: relative;
     z-index: 1;
@@ -470,29 +468,36 @@ const groups = sections.map(section => ({
     font-size: 15px;
   }
   .project-sheet .face { height: 46px; }
+  .project::before,
+  .rim,
+  .icon::before,
+  .face::before { transition: opacity 170ms var(--ease-out); }
+  .entry .details[data-enter] {
+    transform-origin: var(--tip) var(--edge);
+    transition: opacity 185ms var(--ease-out);
+  }
+  @starting-style {
+    .entry .details[data-enter] { opacity: 0; }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .project,
-    .face { transition: transform 155ms var(--ease-out), box-shadow 180ms ease-out; }
-    .project::before,
-    .project::after,
-    .icon::before,
-    .face::before { transition: opacity 170ms ease-out, transform 220ms var(--ease-out); }
-    .project:active { transform: translateY(1px) scale(0.96); }
-    .visit:active .face { transform: translateY(1px) scale(0.975); }
-    .entry .details {
-      animation: mg-show 185ms var(--ease-out);
-      transform-origin: var(--tip) var(--edge);
+    .face { transition: transform 100ms var(--ease-out); }
+    .rim { transition: opacity 170ms var(--ease-out), rotate 220ms var(--ease-out); }
+    .project:active:not(:focus-visible),
+    .visit:active:not(:focus-visible) .face {
+      transform: translateY(1px) scale(0.97);
+      transition-duration: 160ms;
     }
-    .details.above { --rise: 5px; }
-    @keyframes mg-show {
-      from { opacity: 0; transform: translateY(var(--rise, -5px)) scale(0.97); }
+    .entry .details[data-enter] { transition-property: opacity, transform; }
+    @starting-style {
+      .entry .details[data-enter] { transform: scale(0.97); }
     }
     .project-sheet, .project-sheet::backdrop {
       transition: transform 500ms cubic-bezier(0.32, 0.72, 0, 1), opacity 500ms cubic-bezier(0.32, 0.72, 0, 1);
     }
     .project-sheet[data-closing], .project-sheet[data-closing]::backdrop {
       transition-duration: 260ms;
-      transition-timing-function: ease-in-out;
+      transition-timing-function: var(--ease-out);
     }
     .project-sheet[data-closing] { transform: translateY(calc(100% + 24px)); }
     .project-sheet[data-closing]::backdrop { opacity: 0; }
@@ -500,6 +505,14 @@ const groups = sections.map(section => ({
     @starting-style {
       .project-sheet { transform: translateY(calc(100% + 24px)); }
       .project-sheet::backdrop { opacity: 0; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-sheet, .project-sheet::backdrop { transition: opacity 200ms ease; }
+    .project-sheet[data-closing], .project-sheet[data-closing]::backdrop { opacity: 0; }
+    .project-sheet[data-dragging]::backdrop { transition: none; }
+    @starting-style {
+      .project-sheet, .project-sheet::backdrop { opacity: 0; }
     }
   }
   @media (forced-colors: active) {

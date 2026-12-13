@@ -170,6 +170,18 @@ const schema = {
     <script type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body id="top">
+    <script>
+      // Keep first paint and keyboard navigation instant, including native dialog events.
+      const root = document.documentElement;
+      function enablePointerMotion() {
+        root.toggleAttribute('data-pointer', true);
+      }
+      document.addEventListener('pointerover', enablePointerMotion, true);
+      document.addEventListener('pointerdown', enablePointerMotion, true);
+      document.addEventListener('keydown', event => {
+        if (['Tab', 'Enter', ' ', 'Escape'].includes(event.key)) root.removeAttribute('data-pointer');
+      }, true);
+    </script>
     <div class="log">
       <div class="journal">
         <main>

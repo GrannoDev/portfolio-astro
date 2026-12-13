@@ -8,21 +8,20 @@ interface Drag {
 }
 
 export function bindSheet(dialog: HTMLDialogElement, dismiss: () => void) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let drag: Drag | undefined;
 
   async function settle(closing: boolean) {
     drag = undefined;
     dialog.removeAttribute('data-dragging');
     dialog.toggleAttribute('data-closing', closing);
-    dialog.style.removeProperty('transform');
+    // With reduced motion, fade at the release point without jumping back up.
+    if (!closing || !reducedMotion.matches) dialog.style.removeProperty('transform');
     dialog.style.removeProperty('--shade');
     if (!closing) return;
 
     // Keep the dialog modal until it is offscreen. A new drag can interrupt the exit.
-    const slide = dialog.getAnimations().find(animation =>
-      animation instanceof CSSTransition && animation.transitionProperty === 'transform',
-    );
-    if (slide) await slide.finished.catch(() => {});
+    await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
     if (dialog.hasAttribute('data-closing')) dismiss();
   }
 
@@ -49,7 +48,8 @@ export function bindSheet(dialog: HTMLDialogElement, dismiss: () => void) {
   function move(event: PointerEvent) {
     if (!drag || drag.id !== event.pointerId) return;
     const dy = event.clientY - drag.start;
-    drag.offset = dy < 0 ? dy * 0.15 : dy;
+    // Increase resistance above the resting position while keeping downward travel direct.
+    drag.offset = dy < 0 ? dy * 0.15 / (1 - dy / drag.height) : dy;
     const elapsed = event.timeStamp - drag.sample.timeStamp;
     if (event.clientY !== drag.sample.clientY) {
       drag.velocity = (event.clientY - drag.sample.clientY) / Math.max(1, elapsed);
@@ -61,8 +61,8 @@ export function bindSheet(dialog: HTMLDialogElement, dismiss: () => void) {
   dialog.addEventListener('pointermove', move);
   dialog.addEventListener('pointerup', event => {
     if (!drag || drag.id !== event.pointerId) return;
-    const flick = event.timeStamp - drag.sample.timeStamp < 80 && drag.velocity > 0.5;
-    settle(drag.offset > drag.height * 0.4 || (drag.offset > 12 && flick));
+    const flick = event.timeStamp - drag.sample.timeStamp < 80 && drag.velocity > 0.11;
+    settle(drag.offset > drag.height * 0.4 || (drag.offset > 0 && flick));
   });
   dialog.addEventListener('lostpointercapture', event => {
     if (drag?.id === event.pointerId) settle(false);
